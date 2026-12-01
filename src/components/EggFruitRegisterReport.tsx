@@ -16,6 +16,7 @@ import {
 import { DailyEntry, MonthData, SchoolDetails, EggFruitRegisterData } from '../types/mdm';
 import { autoTranslateToHindi, translateToHindiAsync } from '../utils/hindiTransliterator';
 import { formatINR } from '../utils/mdmRates';
+import { rebalanceEggFruitCounts } from '../utils/mdmCalculations';
 
 interface Props {
   data: MonthData;
@@ -209,16 +210,29 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
 
   const handleUpdateManualRow = (weekNum: number, field: string, value: any) => {
     const dayEntry = eggFruitDays[weekNum - 1];
+    const currentManual = eggFruitData.manualEntries || {};
+    const rowManual = { ...(currentManual[weekNum] || {}) };
+
     if ((field === 'eggCount' || field === 'fruitCount') && dayEntry && onUpdateDailyEntries) {
+      const mealTotal =
+        (dayEntry.mdmTotalCount != null ? Number(dayEntry.mdmTotalCount) : Number(dayEntry.count1to5 || 0) + Number(dayEntry.count6to8 || 0)) || 0;
+      const rebalanced = rebalanceEggFruitCounts(
+        field,
+        Number(value) || 0,
+        rowManual.eggCount ?? dayEntry.eggCount,
+        rowManual.fruitCount ?? dayEntry.fruitCount,
+        mealTotal
+      );
       const updatedEntries = dailyEntries.map((e) =>
-        e.day === dayEntry.day ? { ...e, [field]: value } : e
+        e.day === dayEntry.day
+          ? { ...e, eggCount: rebalanced.eggCount, fruitCount: rebalanced.fruitCount }
+          : e
       );
       onUpdateDailyEntries(updatedEntries);
-      // Clear manual override for this field so dailyEntries stays single source of truth
-      const currentManual = eggFruitData.manualEntries || {};
-      const rowManual = { ...(currentManual[weekNum] || {}) };
-      if (field in rowManual) {
-        delete (rowManual as any)[field];
+      // Clear manual overrides for both fields so dailyEntries stays single source of truth
+      if ('eggCount' in rowManual || 'fruitCount' in rowManual) {
+        delete (rowManual as any).eggCount;
+        delete (rowManual as any).fruitCount;
         onUpdateEggFruitData?.({
           ...eggFruitData,
           manualEntries: {
@@ -230,8 +244,29 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
       return;
     }
 
-    const currentManual = eggFruitData.manualEntries || {};
-    const rowManual = currentManual[weekNum] || {};
+    if (field === 'eggCount' || field === 'fruitCount') {
+      const existingRow = rows.find((r) => r.weekNum === weekNum);
+      const rebalanced = rebalanceEggFruitCounts(
+        field,
+        Number(value) || 0,
+        rowManual.eggCount ?? existingRow?.eggCount,
+        rowManual.fruitCount ?? existingRow?.fruitCount,
+        0
+      );
+      onUpdateEggFruitData?.({
+        ...eggFruitData,
+        manualEntries: {
+          ...currentManual,
+          [weekNum]: {
+            ...rowManual,
+            eggCount: rebalanced.eggCount,
+            fruitCount: rebalanced.fruitCount,
+          },
+        },
+      });
+      return;
+    }
+
     const updated = {
       ...eggFruitData,
       manualEntries: {

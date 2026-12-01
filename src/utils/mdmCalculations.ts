@@ -307,3 +307,54 @@ export function runAutomatedVerificationTests(rates: RateChart = OFFICIAL_DEFAUL
 
   return tests;
 }
+
+/**
+ * Automatically rebalances Egg and Seasonal Fruit counts when one is edited:
+ * - Changing eggCount adjusts fruitCount based on mealTotal (or combined sum).
+ * - Changing fruitCount adjusts eggCount based on mealTotal (or combined sum).
+ * - Preserves explicit 0/0 when both are cleared to 0.
+ */
+export function rebalanceEggFruitCounts(
+  field: 'eggCount' | 'fruitCount',
+  newValue: number,
+  currentEgg: number | undefined | null,
+  currentFruit: number | undefined | null,
+  mealTotal: number
+): { eggCount: number; fruitCount: number } {
+  const safeNew = Math.max(0, Math.round(Number(newValue) || 0));
+  const resolvedTotal = Math.max(0, Math.round(Number(mealTotal) || 0));
+
+  const prevEgg =
+    currentEgg != null
+      ? Math.max(0, Math.round(Number(currentEgg) || 0))
+      : resolvedTotal > 0
+      ? Math.round(resolvedTotal * 0.85)
+      : 0;
+  const prevFruit =
+    currentFruit != null
+      ? Math.max(0, Math.round(Number(currentFruit) || 0))
+      : resolvedTotal > 0
+      ? Math.max(0, resolvedTotal - prevEgg)
+      : 0;
+
+  const baseTotal = resolvedTotal > 0 ? resolvedTotal : prevEgg + prevFruit;
+
+  if (field === 'eggCount') {
+    if (safeNew === 0 && prevFruit === 0) {
+      return { eggCount: 0, fruitCount: 0 };
+    }
+    return {
+      eggCount: safeNew,
+      fruitCount: Math.max(0, baseTotal - safeNew),
+    };
+  }
+
+  if (safeNew === 0 && prevEgg === 0) {
+    return { eggCount: 0, fruitCount: 0 };
+  }
+  return {
+    eggCount: Math.max(0, baseTotal - safeNew),
+    fruitCount: safeNew,
+  };
+}
+

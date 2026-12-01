@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { DailyEntry, MonthData, SchoolDetails } from '../types/mdm';
 import { formatINR, formatKg, OFFICIAL_DEFAULT_RATES } from '../utils/mdmRates';
+import { rebalanceEggFruitCounts } from '../utils/mdmCalculations';
 import {
   Calendar,
   Check,
@@ -176,28 +177,13 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
       }
     }
 
-    // If eggCount is explicitly edited by the user, preserve any manual value including 0
-    if (field === 'eggCount') {
-      const eggVal = value === '' || value == null ? 0 : Math.max(0, Number(value));
-      item.eggCount = eggVal;
-      if (item.fruitCount == null) {
-        const total = item.mdmTotalCount || (Number(item.count1to5 || 0) + Number(item.count6to8 || 0));
-        if (total > 0) {
-          item.fruitCount = Math.max(0, total - Math.round(total * 0.85));
-        }
-      }
-    }
-
-    // If fruitCount is explicitly edited by the user, preserve any manual value including 0
-    if (field === 'fruitCount') {
-      const fruitVal = value === '' || value == null ? 0 : Math.max(0, Number(value));
-      item.fruitCount = fruitVal;
-      if (item.eggCount == null) {
-        const total = item.mdmTotalCount || (Number(item.count1to5 || 0) + Number(item.count6to8 || 0));
-        if (total > 0) {
-          item.eggCount = Math.round(total * 0.85);
-        }
-      }
+    // When eggCount or fruitCount is edited, automatically rebalance the other
+    if (field === 'eggCount' || field === 'fruitCount') {
+      const mealTotal = Number(item.mdmTotalCount ?? (Number(item.count1to5 || 0) + Number(item.count6to8 || 0))) || 0;
+      const numericVal = value === '' || value == null ? 0 : Math.max(0, Number(value));
+      const rebalanced = rebalanceEggFruitCounts(field, numericVal, item.eggCount, item.fruitCount, mealTotal);
+      item.eggCount = rebalanced.eggCount;
+      item.fruitCount = rebalanced.fruitCount;
     }
 
     updated[index] = item;

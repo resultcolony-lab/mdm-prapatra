@@ -13,6 +13,7 @@ import {
 import { DailyEntry, MonthData, SchoolDetails } from '../types/mdm';
 import { autoTranslateToHindi, translateToHindiAsync } from '../utils/hindiTransliterator';
 import { downloadMultiPagePdf } from '../utils/pdfExport';
+import { rebalanceEggFruitCounts } from '../utils/mdmCalculations';
 
 interface Props {
   data: MonthData;
@@ -226,16 +227,20 @@ export const MonthlyDailyConsolidatedReport: React.FC<Props> = ({
     onUpdateDailyEntries(updated);
   };
 
-  // Inline editing handler for Egg / Fruit counts (allows manual 0 or any positive integer)
+  // Inline editing handler for Egg / Fruit counts (auto-rebalances the counterpart & allows manual 0)
   const handleDailyEggFruitChange = (dayNum: number, field: 'eggCount' | 'fruitCount', rawValue: string) => {
     if (!onUpdateDailyEntries) return;
     const trimmed = rawValue.trim();
     const numericVal = trimmed === '' ? 0 : Math.max(0, parseInt(trimmed, 10) || 0);
     const updated = dailyEntries.map((entry) => {
       if (entry.day !== dayNum) return entry;
+      const mealTotal =
+        (entry.mdmTotalCount != null ? Number(entry.mdmTotalCount) : Number(entry.count1to5 || 0) + Number(entry.count6to8 || 0)) || 0;
+      const rebalanced = rebalanceEggFruitCounts(field, numericVal, entry.eggCount, entry.fruitCount, mealTotal);
       return {
         ...entry,
-        [field]: numericVal,
+        eggCount: rebalanced.eggCount,
+        fruitCount: rebalanced.fruitCount,
       };
     });
     onUpdateDailyEntries(updated);
