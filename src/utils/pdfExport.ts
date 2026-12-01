@@ -58,57 +58,25 @@ export async function downloadSinglePagePdf({
       await document.fonts.ready;
     }
 
-    // Measure element's true intrinsic dimensions to prevent row or column clipping
+    // Measure element's true intrinsic dimensions for scale & window sizing
     const targetW = Math.max(element.scrollWidth, element.offsetWidth, orientation === 'landscape' ? 1140 : 820);
     const targetH = Math.max(element.scrollHeight, element.offsetHeight, orientation === 'landscape' ? 796 : 1150);
 
+    // Cap canvas total pixels safely below mobile WebView/Safari 16MP limit while keeping crisp high-DPI output
+    const maxPixels = 10_000_000;
+    const renderScale = Math.min(2.5, Math.max(1.5, Math.sqrt(maxPixels / Math.max(1, targetW * targetH))));
+
     const canvas = await html2canvas(element, {
-      scale: 3.0, // 3.0x ultra-high resolution (>300 DPI) for crystal clear, laser-sharp printing
+      scale: renderScale,
       useCORS: true,
       logging: false,
       backgroundColor: '#ffffff',
-      width: targetW,
-      height: targetH,
-      windowWidth: targetW + 200,
-      windowHeight: targetH + 200,
+      windowWidth: Math.max(targetW + 400, 1800),
+      windowHeight: Math.max(targetH + 400, 1600),
       scrollX: 0,
       scrollY: 0,
-      x: 0,
-      y: 0,
       onclone: (clonedDoc, clonedEl) => {
-        // 1. Force the cloned element and all its ancestor containers up to body to have visible overflow and no clipping
-        let curr: HTMLElement | null = clonedEl;
-        while (curr && curr !== clonedDoc.body) {
-          curr.style.overflow = 'visible';
-          curr.style.overflowX = 'visible';
-          curr.style.overflowY = 'visible';
-          curr.style.maxWidth = 'none';
-          curr.style.maxHeight = 'none';
-          curr.style.transform = 'none';
-          curr = curr.parentElement;
-        }
-
-        if (clonedDoc.body) {
-          clonedDoc.body.style.width = `${targetW + 200}px`;
-          clonedDoc.body.style.minWidth = `${targetW + 200}px`;
-          clonedDoc.body.style.overflow = 'visible';
-          clonedDoc.body.style.overflowX = 'visible';
-        }
-        if (clonedDoc.documentElement) {
-          clonedDoc.documentElement.style.width = `${targetW + 200}px`;
-          clonedDoc.documentElement.style.minWidth = `${targetW + 200}px`;
-          clonedDoc.documentElement.style.overflow = 'visible';
-          clonedDoc.documentElement.style.overflowX = 'visible';
-        }
-
-        clonedEl.style.width = `${targetW}px`;
-        clonedEl.style.minWidth = `${targetW}px`;
-        clonedEl.style.maxWidth = 'none';
-        clonedEl.style.height = 'auto';
-        clonedEl.style.overflow = 'visible';
-        clonedEl.style.transform = 'none';
-
-        // 2. Inject print-hiding styles into the cloned document head
+        // 1. Inject print-hiding styles into the cloned document head
         const style = clonedDoc.createElement('style');
         style.textContent = `
           .no-print, button, .translate-helper-btn, [data-no-print], [data-translate-btn] {
@@ -124,12 +92,11 @@ export async function downloadSinglePagePdf({
         `;
         clonedDoc.head?.appendChild(style);
 
-        // 3. Remove all no-print elements, buttons, and translation badges from both clonedDoc and clonedEl
+        // 2. Remove all no-print elements, buttons, and translation badges from clonedEl
         const selectors = '.no-print, button, .translate-helper-btn, [data-no-print], [data-translate-btn]';
-        clonedDoc.querySelectorAll(selectors).forEach((el) => el.remove());
         clonedEl.querySelectorAll(selectors).forEach((el) => el.remove());
 
-        // 4. Remove any element whose text is strictly "हिन्दी" or contains translation badge text
+        // 3. Remove any element whose text is strictly "हिन्दी" or contains translation badge text
         const allNodes = clonedEl.querySelectorAll<HTMLElement>('*');
         allNodes.forEach((node) => {
           const txt = (node.textContent || '').trim();
@@ -138,7 +105,7 @@ export async function downloadSinglePagePdf({
           }
         });
 
-        // 5. Convert all input and textarea elements to clean text spans
+        // 4. Convert all input and textarea elements to clean text spans
         const inputs = clonedEl.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea');
         inputs.forEach((input) => {
           const val = input.value || input.placeholder || '';
@@ -146,9 +113,13 @@ export async function downloadSinglePagePdf({
           span.textContent = val;
           span.className = input.className;
           span.style.cssText = input.style.cssText;
-          span.style.display = 'inline-block';
-          span.style.width = 'auto';
-          span.style.minWidth = input.offsetWidth > 0 ? `${input.offsetWidth}px` : 'auto';
+          const isFullWidth = input.classList.contains('w-full');
+          span.style.display = isFullWidth ? 'block' : 'inline-block';
+          span.style.width = isFullWidth ? '100%' : 'auto';
+          if (!isFullWidth) {
+            span.style.minWidth = input.offsetWidth > 0 ? `${input.offsetWidth}px` : 'auto';
+          }
+          span.style.maxWidth = '100%';
           span.style.whiteSpace = 'nowrap';
           span.style.letterSpacing = 'normal';
           span.style.overflow = 'visible';
@@ -159,11 +130,62 @@ export async function downloadSinglePagePdf({
           input.parentNode?.replaceChild(span, input);
         });
 
-        // 6. Ensure normal letter-spacing across all nodes to preserve Devanagari conjuncts
+        // 5. Ensure normal letter-spacing across all nodes to preserve Devanagari conjuncts
         clonedEl.querySelectorAll<HTMLElement>('*').forEach((node) => {
           node.style.letterSpacing = 'normal';
           node.style.wordSpacing = 'normal';
         });
+
+        // 6. Isolate clonedEl directly inside clonedDoc.body at (0, 0) so ancestor
+        // max-width, overflow-x-auto scrollLeft, padding, or transforms never clip it
+        if (clonedDoc.body && clonedEl !== clonedDoc.body && clonedEl !== clonedDoc.documentElement) {
+          const bodyStyles = Array.from(clonedDoc.body.querySelectorAll('style'));
+          clonedDoc.body.innerHTML = '';
+          bodyStyles.forEach((s) => clonedDoc.body.appendChild(s));
+          clonedDoc.body.appendChild(clonedEl);
+        }
+
+        if (clonedDoc.documentElement) {
+          clonedDoc.documentElement.style.margin = '0';
+          clonedDoc.documentElement.style.padding = '0';
+          clonedDoc.documentElement.style.width = 'auto';
+          clonedDoc.documentElement.style.minWidth = '0';
+          clonedDoc.documentElement.style.maxWidth = 'none';
+          clonedDoc.documentElement.style.overflow = 'visible';
+          clonedDoc.documentElement.style.background = '#ffffff';
+        }
+        if (clonedDoc.body) {
+          clonedDoc.body.style.margin = '0';
+          clonedDoc.body.style.padding = '0';
+          clonedDoc.body.style.width = 'auto';
+          clonedDoc.body.style.minWidth = '0';
+          clonedDoc.body.style.maxWidth = 'none';
+          clonedDoc.body.style.overflow = 'visible';
+          clonedDoc.body.style.background = '#ffffff';
+        }
+
+        clonedEl.style.margin = '0';
+        clonedEl.style.position = 'relative';
+        clonedEl.style.left = '0';
+        clonedEl.style.top = '0';
+        clonedEl.style.transform = 'none';
+        clonedEl.style.width = `${targetW}px`;
+        clonedEl.style.minWidth = `${targetW}px`;
+        clonedEl.style.maxWidth = 'none';
+        clonedEl.style.height = 'auto';
+        clonedEl.style.overflow = 'visible';
+
+        // Expand slightly if any inner element needs more width than targetW
+        const finalW = Math.max(targetW, clonedEl.scrollWidth, clonedEl.offsetWidth);
+        clonedEl.style.width = `${finalW}px`;
+        clonedEl.style.minWidth = `${finalW}px`;
+        if (clonedDoc.body) {
+          clonedDoc.body.style.width = `${finalW}px`;
+        }
+        if (clonedDoc.documentElement) {
+          clonedDoc.documentElement.style.width = `${finalW}px`;
+        }
+        clonedDoc.defaultView?.scrollTo(0, 0);
       },
     });
 
@@ -212,8 +234,13 @@ export async function downloadSinglePagePdf({
     const posX = marginMm + (maxW - renderW) / 2;
     const posY = marginMm + (maxH - renderH) / 2;
 
-    const imgData = canvas.toDataURL('image/png');
-    pdf.addImage(imgData, 'PNG', posX, posY, renderW, renderH, undefined, 'NONE');
+    let imgFormat: 'PNG' | 'JPEG' = 'PNG';
+    let imgData = canvas.toDataURL('image/png');
+    if (!imgData || !imgData.startsWith('data:image/png;base64,') || imgData.length < 100) {
+      imgFormat = 'JPEG';
+      imgData = canvas.toDataURL('image/jpeg', 0.94);
+    }
+    pdf.addImage(imgData, imgFormat, posX, posY, renderW, renderH, undefined, 'FAST');
 
     // Safe download triggering
     triggerDownload(pdf, fileName);
@@ -261,9 +288,11 @@ export async function downloadMultiPagePdf({
 
       const targetW = Math.max(el.scrollWidth, el.offsetWidth, orientation === 'landscape' ? 1140 : 820);
       const targetH = Math.max(el.scrollHeight, el.offsetHeight, orientation === 'landscape' ? 760 : 1150);
+      const maxPixels = 10_000_000;
+      const renderScale = Math.min(2.5, Math.max(1.5, Math.sqrt(maxPixels / Math.max(1, targetW * targetH))));
 
       const canvas = await html2canvas(el, {
-        scale: 3.0, // 3.0x ultra-high resolution (>300 DPI)
+        scale: renderScale,
         useCORS: true,
         logging: false,
         backgroundColor: '#ffffff',
@@ -395,8 +424,13 @@ export async function downloadMultiPagePdf({
       const posX = marginMm + (maxW - renderW) / 2;
       const posY = marginMm + (maxH - renderH) / 2;
 
-      const imgData = canvas.toDataURL('image/png');
-      pdf.addImage(imgData, 'PNG', posX, posY, renderW, renderH, undefined, 'NONE');
+      let imgFormat: 'PNG' | 'JPEG' = 'PNG';
+      let imgData = canvas.toDataURL('image/png');
+      if (!imgData || !imgData.startsWith('data:image/png;base64,') || imgData.length < 100) {
+        imgFormat = 'JPEG';
+        imgData = canvas.toDataURL('image/jpeg', 0.94);
+      }
+      pdf.addImage(imgData, imgFormat, posX, posY, renderW, renderH, undefined, 'FAST');
     }
 
     for (const restore of restoreList) {
@@ -414,26 +448,57 @@ export async function downloadMultiPagePdf({
 }
 
 /**
+ * Sanitizes a PDF filename and keeps its UTF-8 byte length well under the
+ * 255-byte filesystem/mobile-downloader limit so the `.pdf` extension is never
+ * truncated or corrupted.
+ */
+function sanitizePdfFileName(fileName: string): string {
+  const withoutExt = fileName.replace(/\.pdf$/i, '');
+  const cleaned = withoutExt
+    .replace(/[\\/:*?"<>|\u0000-\u001F]/g, '_')
+    .replace(/\s+/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_+|_+$/g, '') || 'MDM_Report';
+
+  // Cap base name at 140 UTF-8 bytes so `.pdf` always fits safely
+  const encoder = new TextEncoder();
+  let safeBase = '';
+  let byteCount = 0;
+  for (const ch of cleaned) {
+    const chBytes = encoder.encode(ch).length;
+    if (byteCount + chBytes > 140) break;
+    safeBase += ch;
+    byteCount += chBytes;
+  }
+  safeBase = safeBase.replace(/_+$/g, '') || 'MDM_Report';
+  return `${safeBase}.pdf`;
+}
+
+/**
  * Universal safe download handler that handles iframe restrictions,
  * mobile browsers, and desktop environments smoothly.
  */
 function triggerDownload(pdf: jsPDF, fileName: string) {
-  const cleanFileName = fileName.endsWith('.pdf') ? fileName : `${fileName}.pdf`;
+  const safeFileName = sanitizePdfFileName(fileName);
 
   try {
-    pdf.save(cleanFileName);
-  } catch {
-    // Fallback: create Object URL and click hidden anchor tag
-    const blob = pdf.output('blob');
-    const url = URL.createObjectURL(blob);
+    const rawBlob = pdf.output('blob');
+    const pdfBlob = new Blob([rawBlob], { type: 'application/pdf' });
+    const url = URL.createObjectURL(pdfBlob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = cleanFileName;
+    link.download = safeFileName;
+    link.type = 'application/pdf';
+    link.rel = 'noopener';
     document.body.appendChild(link);
     link.click();
     setTimeout(() => {
-      document.body.removeChild(link);
+      if (link.parentNode) {
+        link.parentNode.removeChild(link);
+      }
       URL.revokeObjectURL(url);
-    }, 1000);
+    }, 60000);
+  } catch {
+    pdf.save(safeFileName);
   }
 }

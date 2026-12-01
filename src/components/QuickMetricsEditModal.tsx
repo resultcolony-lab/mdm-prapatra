@@ -112,7 +112,7 @@ export const QuickMetricsEditModal: React.FC<Props> = ({
           count1to5: c1,
           count6to8: c2,
           mdmTotalCount: total,
-          physicalAttendance: e.physicalAttendance || total,
+          physicalAttendance: total,
           eggCount: egg,
           fruitCount: fruit,
         };

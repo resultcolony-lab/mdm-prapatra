@@ -43,6 +43,7 @@ const COMMON_HOLIDAYS = [
   'रविवार',
   'शुक्रवार',
   'दीपावली / छठ पूजा',
+  'कार्तिक पूर्णिमा',
   'दुर्गा पूजा',
   'होली',
   'ईद / मुहर्रम',
@@ -129,21 +130,31 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
       let c2 = field === 'count6to8' ? Number(value || 0) : Number(item.count6to8 || 0);
       let total = c1 + c2;
 
-      if (field === 'mdmTotalCount') {
-        const directTotal = value === '' || value == null ? 0 : Number(value);
-        item.mdmTotalCount = directTotal;
+      if (field === 'mdmTotalCount' || field === 'physicalAttendance') {
+        const directTotal = value === '' || value == null ? 0 : Math.max(0, Number(value));
         total = directTotal;
-        if (directTotal > 0 && c1 === 0 && c2 === 0) {
+        item.mdmTotalCount = directTotal;
+        item.physicalAttendance = directTotal;
+        const prevSum = c1 + c2;
+        if (directTotal === 0) {
+          c1 = 0;
+          c2 = 0;
+        } else if (prevSum > 0) {
+          const ratio1 = c1 / prevSum;
+          c1 = Math.round(directTotal * ratio1);
+          c2 = Math.max(0, directTotal - c1);
+        } else {
           const enroll1 = schoolDetails.enroll1to5 || 100;
           const enroll2 = schoolDetails.enroll6to8 || 80;
           const ratio1 = enroll1 / (enroll1 + enroll2 || 1);
           c1 = Math.round(directTotal * ratio1);
           c2 = Math.max(0, directTotal - c1);
-          item.count1to5 = c1;
-          item.count6to8 = c2;
         }
+        item.count1to5 = c1;
+        item.count6to8 = c2;
       } else {
         item.mdmTotalCount = total;
+        item.physicalAttendance = total;
       }
 
       // If attendance > 0 is typed on any day, auto-unmark holiday and mark meal served
@@ -151,12 +162,6 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
         item.isMealServed = true;
         item.isHoliday = false;
         item.holidayReason = '';
-      }
-
-      if (field === 'physicalAttendance') {
-        item.physicalAttendance = value === '' || value == null ? total : Number(value);
-      } else if (!item.physicalAttendance || item.physicalAttendance === 0) {
-        item.physicalAttendance = total;
       }
 
       // Real-time Egg (85%) & Fruit (15%) auto-sync:
@@ -171,23 +176,27 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
       }
     }
 
-    // If eggCount is explicitly edited by the user, balance fruitCount
+    // If eggCount is explicitly edited by the user, preserve any manual value including 0
     if (field === 'eggCount') {
       const eggVal = value === '' || value == null ? 0 : Math.max(0, Number(value));
       item.eggCount = eggVal;
-      const total = item.mdmTotalCount || (Number(item.count1to5 || 0) + Number(item.count6to8 || 0));
-      if (total > 0) {
-        item.fruitCount = Math.max(0, total - eggVal);
+      if (item.fruitCount == null) {
+        const total = item.mdmTotalCount || (Number(item.count1to5 || 0) + Number(item.count6to8 || 0));
+        if (total > 0) {
+          item.fruitCount = Math.max(0, total - Math.round(total * 0.85));
+        }
       }
     }
 
-    // If fruitCount is explicitly edited by the user, balance eggCount
+    // If fruitCount is explicitly edited by the user, preserve any manual value including 0
     if (field === 'fruitCount') {
       const fruitVal = value === '' || value == null ? 0 : Math.max(0, Number(value));
       item.fruitCount = fruitVal;
-      const total = item.mdmTotalCount || (Number(item.count1to5 || 0) + Number(item.count6to8 || 0));
-      if (total > 0) {
-        item.eggCount = Math.max(0, total - fruitVal);
+      if (item.eggCount == null) {
+        const total = item.mdmTotalCount || (Number(item.count1to5 || 0) + Number(item.count6to8 || 0));
+        if (total > 0) {
+          item.eggCount = Math.round(total * 0.85);
+        }
       }
     }
 
@@ -209,16 +218,17 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
     const prev = dailyEntries[index - 1];
     const curr = dailyEntries[index];
     if (curr.isHoliday) return;
+    const prevTotal = Number(prev.count1to5 || 0) + Number(prev.count6to8 || 0);
     const updated = [...dailyEntries];
     updated[index] = {
       ...curr,
       isMealServed: prev.isMealServed,
       count1to5: prev.count1to5,
       count6to8: prev.count6to8,
-      mdmTotalCount: prev.mdmTotalCount,
-      physicalAttendance: prev.physicalAttendance,
-      eggCount: (isFridayClose ? curr.dayOfWeekHindi === 'रविवार' : curr.dayOfWeekHindi === 'शुक्रवार') ? Math.round((prev.count1to5 + prev.count6to8) * 0.85) : 0,
-      fruitCount: (isFridayClose ? curr.dayOfWeekHindi === 'रविवार' : curr.dayOfWeekHindi === 'शुक्रवार') ? Math.round((prev.count1to5 + prev.count6to8) * 0.15) : 0,
+      mdmTotalCount: prevTotal,
+      physicalAttendance: prevTotal,
+      eggCount: (isFridayClose ? curr.dayOfWeekHindi === 'रविवार' : curr.dayOfWeekHindi === 'शुक्रवार') ? Math.round(prevTotal * 0.85) : 0,
+      fruitCount: (isFridayClose ? curr.dayOfWeekHindi === 'रविवार' : curr.dayOfWeekHindi === 'शुक्रवार') ? Math.max(0, prevTotal - Math.round(prevTotal * 0.85)) : 0,
     };
     onUpdateEntries(updated);
   };
@@ -244,7 +254,7 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
         count1to5: source.count1to5,
         count6to8: source.count6to8,
         mdmTotalCount: total,
-        physicalAttendance: source.physicalAttendance || total,
+        physicalAttendance: total,
         eggCount: egg,
         fruitCount: fruit,
       };
@@ -274,7 +284,7 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
           count1to5: prev.count1to5,
           count6to8: prev.count6to8,
           mdmTotalCount: total,
-          physicalAttendance: prev.physicalAttendance || total,
+          physicalAttendance: total,
           eggCount: egg,
           fruitCount: fruit,
         };
@@ -464,7 +474,7 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
           eggCount: egg,
           fruitCount: fruit,
           mdmTotalCount: total,
-          physicalAttendance: e.physicalAttendance ?? total,
+          physicalAttendance: total,
         };
       }
       return e;
@@ -1043,8 +1053,8 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
                           <input
                             type="number"
                             min="0"
-                            value={entry.eggCount != null && entry.eggCount > 0 ? entry.eggCount : (totalStudents > 0 ? Math.round(totalStudents * 0.85) : '')}
-                            onChange={(e) => handleEntryChange(originalIndex, 'eggCount', parseInt(e.target.value) || 0)}
+                            value={entry.eggCount != null ? entry.eggCount : (totalStudents > 0 ? Math.round(totalStudents * 0.85) : '')}
+                            onChange={(e) => handleEntryChange(originalIndex, 'eggCount', e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0))}
                             className="w-14 text-center font-mono font-bold py-1 border border-amber-400 rounded bg-white text-xs"
                           />
                         </div>
@@ -1053,8 +1063,8 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
                           <input
                             type="number"
                             min="0"
-                            value={entry.fruitCount != null && entry.fruitCount > 0 ? entry.fruitCount : (totalStudents > 0 ? Math.max(0, totalStudents - Math.round(totalStudents * 0.85)) : '')}
-                            onChange={(e) => handleEntryChange(originalIndex, 'fruitCount', parseInt(e.target.value) || 0)}
+                            value={entry.fruitCount != null ? entry.fruitCount : (totalStudents > 0 ? Math.max(0, totalStudents - Math.round(totalStudents * 0.85)) : '')}
+                            onChange={(e) => handleEntryChange(originalIndex, 'fruitCount', e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0))}
                             className="w-14 text-center font-mono font-bold py-1 border border-emerald-400 rounded bg-white text-xs"
                           />
                         </div>
@@ -1170,8 +1180,9 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
                 const c1 = isServed ? Number(entry.count1to5 || 0) : 0;
                 const c2 = isServed ? Number(entry.count6to8 || 0) : 0;
                 const totalStudents = c1 + c2;
-                const mdmCount = entry.mdmTotalCount != null ? entry.mdmTotalCount : totalStudents;
-                const physAttendance = entry.physicalAttendance != null ? entry.physicalAttendance : totalStudents;
+                const syncedTotal = totalStudents > 0 ? totalStudents : (entry.mdmTotalCount != null ? entry.mdmTotalCount : (entry.physicalAttendance || 0));
+                const mdmCount = syncedTotal;
+                const physAttendance = syncedTotal;
 
                 // Daily calculated costs
                 const riceKg = (c1 * rates.class1to5.riceGramPerChild + c2 * rates.class6to8.riceGramPerChild) / 1000;
@@ -1415,15 +1426,15 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
                         disabled={!isServed}
                         value={
                           isServed
-                            ? (entry.eggCount != null && entry.eggCount > 0
+                            ? (entry.eggCount != null && (isEggFruitDay || entry.eggCount > 0)
                                 ? entry.eggCount
                                 : isEggFruitDay && totalStudents > 0
                                 ? Math.round(totalStudents * 0.85)
-                                : (entry.eggCount ?? ''))
+                                : '')
                             : ''
                         }
                         onChange={(e) => {
-                          const val = e.target.value === '' ? undefined : Math.max(0, parseInt(e.target.value, 10) || 0);
+                          const val = e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0);
                           handleEntryChange(originalIndex, 'eggCount', val);
                         }}
                         placeholder={isServed && isEggFruitDay ? String(Math.round(totalStudents * 0.85)) : '-'}
@@ -1441,15 +1452,15 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
                         disabled={!isServed}
                         value={
                           isServed
-                            ? (entry.fruitCount != null && entry.fruitCount > 0
+                            ? (entry.fruitCount != null && (isEggFruitDay || entry.fruitCount > 0)
                                 ? entry.fruitCount
                                 : isEggFruitDay && totalStudents > 0
                                 ? Math.max(0, totalStudents - Math.round(totalStudents * 0.85))
-                                : (entry.fruitCount ?? ''))
+                                : '')
                             : ''
                         }
                         onChange={(e) => {
-                          const val = e.target.value === '' ? undefined : Math.max(0, parseInt(e.target.value, 10) || 0);
+                          const val = e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0);
                           handleEntryChange(originalIndex, 'fruitCount', val);
                         }}
                         placeholder={isServed && isEggFruitDay ? String(Math.max(0, totalStudents - Math.round(totalStudents * 0.85))) : '-'}

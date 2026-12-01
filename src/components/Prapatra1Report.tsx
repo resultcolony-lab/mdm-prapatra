@@ -213,7 +213,7 @@ export const Prapatra1Report: React.FC<Props> = ({
     if (!printAreaRef.current) return;
     try {
       setIsGeneratingPdf(true);
-      const filename = `प्रपत्र_1_अनुलग्नक_2_मासिक_प्रगति_प्रतिवेदन_${schoolDetails.month || 'माह'}_${schoolDetails.year || 'वर्ष'}_${(schoolDetails.schoolName || 'विद्यालय').replace(/\s+/g, '_')}.pdf`;
+      const filename = `प्रपत्र_1_अनुलग्नक_2_${schoolDetails.month || 'माह'}_${schoolDetails.year || 'वर्ष'}_${(schoolDetails.schoolName || 'विद्यालय').replace(/\s+/g, '_')}.pdf`;
       await downloadSinglePagePdf({
         element: printAreaRef.current,
         fileName: filename,

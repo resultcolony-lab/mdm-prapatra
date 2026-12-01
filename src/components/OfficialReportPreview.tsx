@@ -49,9 +49,11 @@ export const OfficialReportPreview: React.FC<Props> = ({ data, onUpdateSchoolDet
     if (typeof window !== 'undefined') {
       const screenW = window.innerWidth;
       if (screenW < 640) {
-        setZoomLevel(Math.max(35, Math.floor(((screenW - 24) / 980) * 100)));
+        setZoomLevel(Math.max(25, Math.floor(((screenW - 24) / 1360) * 100)));
       } else if (screenW < 1024) {
-        setZoomLevel(Math.max(50, Math.floor(((screenW - 48) / 1050) * 100)));
+        setZoomLevel(Math.max(45, Math.floor(((screenW - 48) / 1380) * 100)));
+      } else if (screenW < 1440) {
+        setZoomLevel(Math.max(70, Math.floor(((screenW - 80) / 1380) * 100)));
       } else {
         setZoomLevel(100);
       }
@@ -71,6 +73,8 @@ export const OfficialReportPreview: React.FC<Props> = ({ data, onUpdateSchoolDet
     if (val === undefined || val === null || val <= 0) return '-';
     return formatINR(val);
   };
+
+  const cellAlign = (displayVal: string) => (displayVal === '-' ? 'text-center' : 'text-right');
 
   const handleDownloadDirectPdf = async () => {
     if (!printAreaRef.current) return;
@@ -109,20 +113,48 @@ export const OfficialReportPreview: React.FC<Props> = ({ data, onUpdateSchoolDet
           .no-print {
             display: none !important;
           }
-          .report-page-container {
+          main {
+            max-width: 100% !important;
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
+          .prapatra-scroll-viewport {
+            overflow: visible !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: transparent !important;
+            border-radius: 0 !important;
+          }
+          .prapatra-zoom-wrapper {
+            transform: none !important;
             width: 100% !important;
             max-width: 100% !important;
-            height: 100vh !important;
-            min-height: 100vh !important;
             margin: 0 !important;
-            padding: 3mm 4mm !important;
+          }
+          #official-prapatra-k.report-page-container {
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 2mm 3mm !important;
             box-shadow: none !important;
             border: none !important;
             display: flex !important;
             flex-direction: column !important;
             justify-content: space-between !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
             page-break-after: avoid !important;
             break-after: avoid !important;
+          }
+          #official-prapatra-k table.gov-report-table th,
+          #official-prapatra-k table.gov-report-table td {
+            padding: 2px 1.5px !important;
+            font-size: 6.8pt !important;
+            line-height: 1.08 !important;
           }
         }
         input[type=number]::-webkit-inner-spin-button,
@@ -228,8 +260,9 @@ export const OfficialReportPreview: React.FC<Props> = ({ data, onUpdateSchoolDet
       )}
 
       {/* Official Government Prapatra-Ka Form Viewport */}
-      <div className="overflow-x-auto bg-slate-200/70 p-3 sm:p-6 rounded-2xl flex justify-center custom-scrollbar">
+      <div className="prapatra-scroll-viewport overflow-x-auto bg-slate-200/70 p-3 sm:p-6 rounded-2xl custom-scrollbar">
         <div
+          className="prapatra-zoom-wrapper w-max mx-auto"
           style={{
             transform: `scale(${zoomLevel / 100})`,
             transformOrigin: 'top center',
@@ -242,9 +275,9 @@ export const OfficialReportPreview: React.FC<Props> = ({ data, onUpdateSchoolDet
             id="official-prapatra-k"
             className="report-page-container bg-white text-black rounded-sm shadow-xl border border-slate-300"
             style={{
-              width: '1140px',
-              minHeight: '796px',
-              padding: '18px 20px',
+              width: '1340px',
+              minHeight: '920px',
+              padding: '16px 14px',
               boxSizing: 'border-box',
               display: 'flex',
               flexDirection: 'column',
@@ -386,30 +419,30 @@ export const OfficialReportPreview: React.FC<Props> = ({ data, onUpdateSchoolDet
                 style={{ fontSize: '8.8px', lineHeight: '1.15', tableLayout: 'fixed', width: '100%' }}
               >
                 <colgroup>
-                  <col style={{ width: '2.6%' }} /> {/* 1. क्र० सं० */}
-                  <col style={{ width: '5.4%' }} /> {/* 2. कक्षा (1-8) */}
-                  <col style={{ width: '4.3%' }} /> {/* 3. आवंटन */}
-                  <col style={{ width: '4.2%' }} /> {/* 4. गत उठाव */}
-                  <col style={{ width: '4.2%' }} /> {/* 5. वर्तमान उठाव */}
-                  <col style={{ width: '4.4%' }} /> {/* 6. कुल उठाव */}
-                  <col style={{ width: '4.4%' }} /> {/* 7. पूर्व अवशेष */}
-                  <col style={{ width: '4.4%' }} /> {/* 8. कुल उपलब्ध */}
-                  <col style={{ width: '4.4%' }} /> {/* 9. उपयोग */}
-                  <col style={{ width: '4.4%' }} /> {/* 10. अवशेष */}
-                  <col style={{ width: '4.4%' }} /> {/* 11. लाभान्वित */}
-                  <col style={{ width: '4.3%' }} /> {/* 12. लिमिट प्राप्त */}
-                  <col style={{ width: '4.3%' }} /> {/* 13. PFMS अवशेष */}
-                  <col style={{ width: '4.1%' }} /> {/* 14. दाल */}
-                  <col style={{ width: '4.1%' }} /> {/* 15. मसाला */}
-                  <col style={{ width: '4.1%' }} /> {/* 16. सब्जी */}
-                  <col style={{ width: '4.1%' }} /> {/* 17. तेल */}
-                  <col style={{ width: '4.1%' }} /> {/* 18. जलावन */}
-                  <col style={{ width: '4.6%' }} /> {/* 19. कुल व्यय */}
-                  <col style={{ width: '3.4%' }} /> {/* 20. कार्य दिवस */}
-                  <col style={{ width: '3.6%' }} /> {/* 21. MDM दिवस */}
-                  <col style={{ width: '3.6%' }} /> {/* 22. औसत लाभान्वित */}
-                  <col style={{ width: '3.6%' }} /> {/* 23. नामांकन */}
-                  <col style={{ width: '4.4%' }} /> {/* 24. अभ्युक्ति */}
+                  <col style={{ width: '2.2%' }} />
+                  <col style={{ width: '4.8%' }} />
+                  <col style={{ width: '4.4%' }} />
+                  <col style={{ width: '4.3%' }} />
+                  <col style={{ width: '4.3%' }} />
+                  <col style={{ width: '4.5%' }} />
+                  <col style={{ width: '4.5%' }} />
+                  <col style={{ width: '4.5%' }} />
+                  <col style={{ width: '4.5%' }} />
+                  <col style={{ width: '4.5%' }} />
+                  <col style={{ width: '4.5%' }} />
+                  <col style={{ width: '4.6%' }} />
+                  <col style={{ width: '4.6%' }} />
+                  <col style={{ width: '4.3%' }} />
+                  <col style={{ width: '4.2%' }} />
+                  <col style={{ width: '4.2%' }} />
+                  <col style={{ width: '4.2%' }} />
+                  <col style={{ width: '4.2%' }} />
+                  <col style={{ width: '5.0%' }} />
+                  <col style={{ width: '3.3%' }} />
+                  <col style={{ width: '3.4%' }} />
+                  <col style={{ width: '3.7%' }} />
+                  <col style={{ width: '3.7%' }} />
+                  <col style={{ width: '3.6%' }} />
                 </colgroup>
                 <thead>
                   {/* Top Category Header Row (Row 1) */}
@@ -475,132 +508,183 @@ export const OfficialReportPreview: React.FC<Props> = ({ data, onUpdateSchoolDet
 
                 <tbody>
                   {/* Row 1: कक्षा 1-5 */}
-                  <tr className="hover:bg-slate-50 transition" style={{ height: '95px' }}>
-                    <td className="border border-black px-0.5 py-1 text-center font-extrabold text-[11px] align-middle">{calc.row1to5.sNo}</td>
-                    <td className="border border-black px-0.5 py-1 font-bold whitespace-nowrap overflow-hidden text-ellipsis align-middle text-[11px]">{calc.row1to5.className}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValKg(calc.row1to5.col3_annualAllotment)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValKg(calc.row1to5.col4_prevLifting)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValKg(calc.row1to5.col5_currentLifting)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValKg(calc.row1to5.col6_totalLifting)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValKg(calc.row1to5.col7_prevBalanceRice)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValKg(calc.row1to5.col8_totalAvailableRice)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValKg(calc.row1to5.col9_consumedRice)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{calc.row1to5.col8_totalAvailableRice > 0 ? formatValKg(calc.row1to5.col10_closingBalanceRice) : '-'}</td>
-                    <td className="border border-black p-0 font-mono font-bold text-center bg-amber-50/70 overflow-hidden align-middle">
-                      <input
-                        type="number"
-                        min="0"
-                        value={schoolDetails.overrideStudentDays1to5 ?? (calc.row1to5.col11_beneficiaryDays > 0 ? calc.row1to5.col11_beneficiaryDays : '')}
-                        placeholder="-"
-                        onChange={(e) => {
-                          const val = e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10) || 0);
-                          onUpdateSchoolDetails?.({ ...schoolDetails, overrideStudentDays1to5: val });
-                        }}
-                        className="w-full text-center font-mono font-bold bg-transparent outline-none focus:bg-amber-200 rounded text-[11px] py-1"
-                        title="कॉलम 11 (कुल विद्यार्थी-दिवस 1-5): सीधे एडिट करें"
-                      />
-                    </td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">
-                      {calc.row1to5.col12_pfmsLimitReceived != null && calc.row1to5.col12_pfmsLimitReceived > 0 ? formatINR(calc.row1to5.col12_pfmsLimitReceived) : '-'}
-                    </td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">
-                      {calc.row1to5.col13_pfmsBalanceAmount != null && calc.row1to5.col13_pfmsBalanceAmount > 0 ? formatINR(calc.row1to5.col13_pfmsBalanceAmount) : '-'}
-                    </td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValINR(calc.row1to5.col14_dalExp)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValINR(calc.row1to5.col15_masalaExp)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValINR(calc.row1to5.col16_sabjiExp)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValINR(calc.row1to5.col17_telExp)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValINR(calc.row1to5.col18_jalawanExp)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[10px] bg-blue-50/60 overflow-hidden whitespace-nowrap align-middle">{formatValINR(calc.row1to5.col19_totalExp)}</td>
-                    <td className="border border-black px-0.5 py-1 font-mono font-bold text-center text-[10px] overflow-hidden whitespace-nowrap align-middle">{calc.row1to5.col20_schoolWorkingDays > 0 ? calc.row1to5.col20_schoolWorkingDays : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 font-mono font-bold text-center text-[10px] overflow-hidden whitespace-nowrap align-middle">{calc.row1to5.col21_mdmServingDays > 0 ? calc.row1to5.col21_mdmServingDays : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 font-mono font-bold text-center text-[10px] overflow-hidden whitespace-nowrap align-middle">{calc.row1to5.col22_avgBeneficiaries > 0 ? calc.row1to5.col22_avgBeneficiaries : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 font-mono font-bold text-center text-[10px] overflow-hidden whitespace-nowrap align-middle">{calc.row1to5.col23_enrollment > 0 ? calc.row1to5.col23_enrollment : '-'}</td>
-                    <td className="border border-black p-0.5 text-[8.5px] font-bold text-center overflow-hidden whitespace-nowrap align-middle">{calc.row1to5.col24_remarks || '-'}</td>
-                  </tr>
+                  {(() => {
+                    const c3 = formatValKg(calc.row1to5.col3_annualAllotment);
+                    const c4 = formatValKg(calc.row1to5.col4_prevLifting);
+                    const c5 = formatValKg(calc.row1to5.col5_currentLifting);
+                    const c6 = formatValKg(calc.row1to5.col6_totalLifting);
+                    const c7 = formatValKg(calc.row1to5.col7_prevBalanceRice);
+                    const c8 = formatValKg(calc.row1to5.col8_totalAvailableRice);
+                    const c9 = formatValKg(calc.row1to5.col9_consumedRice);
+                    const c10 = calc.row1to5.col8_totalAvailableRice > 0 ? formatValKg(calc.row1to5.col10_closingBalanceRice) : '-';
+                    const c12 = calc.row1to5.col12_pfmsLimitReceived != null && calc.row1to5.col12_pfmsLimitReceived > 0 ? formatINR(calc.row1to5.col12_pfmsLimitReceived) : '-';
+                    const c13 = calc.row1to5.col13_pfmsBalanceAmount != null && calc.row1to5.col13_pfmsBalanceAmount > 0 ? formatINR(calc.row1to5.col13_pfmsBalanceAmount) : '-';
+                    const c14 = formatValINR(calc.row1to5.col14_dalExp);
+                    const c15 = formatValINR(calc.row1to5.col15_masalaExp);
+                    const c16 = formatValINR(calc.row1to5.col16_sabjiExp);
+                    const c17 = formatValINR(calc.row1to5.col17_telExp);
+                    const c18 = formatValINR(calc.row1to5.col18_jalawanExp);
+                    const c19 = formatValINR(calc.row1to5.col19_totalExp);
+
+                    return (
+                      <tr className="hover:bg-slate-50 transition" style={{ height: '100px' }}>
+                        <td className="border border-black px-0.5 py-1 text-center font-extrabold text-[11px] align-middle">{calc.row1to5.sNo}</td>
+                        <td className="border border-black px-0.5 py-1 font-bold whitespace-nowrap align-middle text-[10.5px]">{calc.row1to5.className}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c3)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c3}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c4)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c4}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c5)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c5}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c6)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c6}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c7)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c7}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c8)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c8}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c9)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c9}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c10)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c10}</td>
+                        <td className="border border-black p-0 tabular-nums font-bold text-center bg-amber-50/70 align-middle">
+                          <input
+                            type="number"
+                            min="0"
+                            value={schoolDetails.overrideStudentDays1to5 ?? (calc.row1to5.col11_beneficiaryDays > 0 ? calc.row1to5.col11_beneficiaryDays : '')}
+                            placeholder="-"
+                            onChange={(e) => {
+                              const val = e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10) || 0);
+                              onUpdateSchoolDetails?.({ ...schoolDetails, overrideStudentDays1to5: val });
+                            }}
+                            className="w-full text-center tabular-nums font-bold bg-transparent outline-none focus:bg-amber-200 rounded text-[11px] py-1 px-0.5"
+                            title="कॉलम 11 (कुल विद्यार्थी-दिवस 1-5): सीधे एडिट करें"
+                          />
+                        </td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c12)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c12}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c13)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c13}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c14)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c14}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c15)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c15}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c16)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c16}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c17)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c17}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c18)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c18}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c19)} tabular-nums font-bold text-[10.5px] bg-blue-50/60 whitespace-nowrap align-middle`}>{c19}</td>
+                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{calc.row1to5.col20_schoolWorkingDays > 0 ? calc.row1to5.col20_schoolWorkingDays : '-'}</td>
+                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{calc.row1to5.col21_mdmServingDays > 0 ? calc.row1to5.col21_mdmServingDays : '-'}</td>
+                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{calc.row1to5.col22_avgBeneficiaries > 0 ? calc.row1to5.col22_avgBeneficiaries : '-'}</td>
+                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{calc.row1to5.col23_enrollment > 0 ? calc.row1to5.col23_enrollment : '-'}</td>
+                        <td className="border border-black p-0.5 text-[8.5px] font-bold text-center break-words align-middle">{calc.row1to5.col24_remarks || '-'}</td>
+                      </tr>
+                    );
+                  })()}
 
                   {/* Row 2: कक्षा 6-8 */}
-                  <tr className="hover:bg-slate-50 transition" style={{ height: '95px' }}>
-                    <td className="border border-black px-0.5 py-1 text-center font-extrabold text-[11px] align-middle">{calc.row6to8.sNo}</td>
-                    <td className="border border-black px-0.5 py-1 font-bold whitespace-nowrap overflow-hidden text-ellipsis align-middle text-[11px]">{calc.row6to8.className}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data ? formatValKg(calc.row6to8.col3_annualAllotment) : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data ? formatValKg(calc.row6to8.col4_prevLifting) : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data ? formatValKg(calc.row6to8.col5_currentLifting) : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data ? formatValKg(calc.row6to8.col6_totalLifting) : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data ? formatValKg(calc.row6to8.col7_prevBalanceRice) : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data ? formatValKg(calc.row6to8.col8_totalAvailableRice) : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data ? formatValKg(calc.row6to8.col9_consumedRice) : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data && calc.row6to8.col8_totalAvailableRice > 0 ? formatValKg(calc.row6to8.col10_closingBalanceRice) : '-'}</td>
-                    <td className="border border-black p-0 font-mono font-bold text-center bg-amber-50/70 overflow-hidden align-middle">
-                      {has6to8Data ? (
-                        <input
-                          type="number"
-                          min="0"
-                          value={schoolDetails.overrideStudentDays6to8 ?? (calc.row6to8.col11_beneficiaryDays > 0 ? calc.row6to8.col11_beneficiaryDays : '')}
-                          placeholder="-"
-                          onChange={(e) => {
-                            const val = e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10) || 0);
-                            onUpdateSchoolDetails?.({ ...schoolDetails, overrideStudentDays6to8: val });
-                          }}
-                          className="w-full text-center font-mono font-bold bg-transparent outline-none focus:bg-amber-200 rounded text-[11px] py-1"
-                          title="कॉलम 11 (कुल विद्यार्थी-दिवस 6-8): सीधे एडिट करें"
-                        />
-                      ) : (
-                        <span className="text-slate-600 font-bold text-[11px]">-</span>
-                      )}
-                    </td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">
-                      {has6to8Data && calc.row6to8.col12_pfmsLimitReceived != null && calc.row6to8.col12_pfmsLimitReceived > 0 ? formatINR(calc.row6to8.col12_pfmsLimitReceived) : '-'}
-                    </td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">
-                      {has6to8Data && calc.row6to8.col13_pfmsBalanceAmount != null && calc.row6to8.col13_pfmsBalanceAmount > 0 ? formatINR(calc.row6to8.col13_pfmsBalanceAmount) : '-'}
-                    </td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data ? formatValINR(calc.row6to8.col14_dalExp) : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data ? formatValINR(calc.row6to8.col15_masalaExp) : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data ? formatValINR(calc.row6to8.col16_sabjiExp) : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data ? formatValINR(calc.row6to8.col17_telExp) : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data ? formatValINR(calc.row6to8.col18_jalawanExp) : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-bold text-[10px] bg-blue-50/60 overflow-hidden whitespace-nowrap align-middle">{has6to8Data ? formatValINR(calc.row6to8.col19_totalExp) : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 font-mono font-bold text-center text-[10px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data && calc.row6to8.col20_schoolWorkingDays > 0 ? calc.row6to8.col20_schoolWorkingDays : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 font-mono font-bold text-center text-[10px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data && calc.row6to8.col21_mdmServingDays > 0 ? calc.row6to8.col21_mdmServingDays : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 font-mono font-bold text-center text-[10px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data && calc.row6to8.col22_avgBeneficiaries > 0 ? calc.row6to8.col22_avgBeneficiaries : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 font-mono font-bold text-center text-[10px] overflow-hidden whitespace-nowrap align-middle">{has6to8Data && calc.row6to8.col23_enrollment > 0 ? calc.row6to8.col23_enrollment : '-'}</td>
-                    <td className="border border-black p-0.5 text-[8.5px] font-bold text-center overflow-hidden whitespace-nowrap align-middle">{has6to8Data && calc.row6to8.col24_remarks ? calc.row6to8.col24_remarks : '-'}</td>
-                  </tr>
+                  {(() => {
+                    const c3 = has6to8Data ? formatValKg(calc.row6to8.col3_annualAllotment) : '-';
+                    const c4 = has6to8Data ? formatValKg(calc.row6to8.col4_prevLifting) : '-';
+                    const c5 = has6to8Data ? formatValKg(calc.row6to8.col5_currentLifting) : '-';
+                    const c6 = has6to8Data ? formatValKg(calc.row6to8.col6_totalLifting) : '-';
+                    const c7 = has6to8Data ? formatValKg(calc.row6to8.col7_prevBalanceRice) : '-';
+                    const c8 = has6to8Data ? formatValKg(calc.row6to8.col8_totalAvailableRice) : '-';
+                    const c9 = has6to8Data ? formatValKg(calc.row6to8.col9_consumedRice) : '-';
+                    const c10 = has6to8Data && calc.row6to8.col8_totalAvailableRice > 0 ? formatValKg(calc.row6to8.col10_closingBalanceRice) : '-';
+                    const c12 = has6to8Data && calc.row6to8.col12_pfmsLimitReceived != null && calc.row6to8.col12_pfmsLimitReceived > 0 ? formatINR(calc.row6to8.col12_pfmsLimitReceived) : '-';
+                    const c13 = has6to8Data && calc.row6to8.col13_pfmsBalanceAmount != null && calc.row6to8.col13_pfmsBalanceAmount > 0 ? formatINR(calc.row6to8.col13_pfmsBalanceAmount) : '-';
+                    const c14 = has6to8Data ? formatValINR(calc.row6to8.col14_dalExp) : '-';
+                    const c15 = has6to8Data ? formatValINR(calc.row6to8.col15_masalaExp) : '-';
+                    const c16 = has6to8Data ? formatValINR(calc.row6to8.col16_sabjiExp) : '-';
+                    const c17 = has6to8Data ? formatValINR(calc.row6to8.col17_telExp) : '-';
+                    const c18 = has6to8Data ? formatValINR(calc.row6to8.col18_jalawanExp) : '-';
+                    const c19 = has6to8Data ? formatValINR(calc.row6to8.col19_totalExp) : '-';
+
+                    return (
+                      <tr className="hover:bg-slate-50 transition" style={{ height: '100px' }}>
+                        <td className="border border-black px-0.5 py-1 text-center font-extrabold text-[11px] align-middle">{calc.row6to8.sNo}</td>
+                        <td className="border border-black px-0.5 py-1 font-bold whitespace-nowrap align-middle text-[10.5px]">{calc.row6to8.className}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c3)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c3}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c4)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c4}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c5)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c5}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c6)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c6}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c7)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c7}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c8)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c8}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c9)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c9}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c10)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c10}</td>
+                        <td className="border border-black p-0 tabular-nums font-bold text-center bg-amber-50/70 align-middle">
+                          {has6to8Data ? (
+                            <input
+                              type="number"
+                              min="0"
+                              value={schoolDetails.overrideStudentDays6to8 ?? (calc.row6to8.col11_beneficiaryDays > 0 ? calc.row6to8.col11_beneficiaryDays : '')}
+                              placeholder="-"
+                              onChange={(e) => {
+                                const val = e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10) || 0);
+                                onUpdateSchoolDetails?.({ ...schoolDetails, overrideStudentDays6to8: val });
+                              }}
+                              className="w-full text-center tabular-nums font-bold bg-transparent outline-none focus:bg-amber-200 rounded text-[11px] py-1 px-0.5"
+                              title="कॉलम 11 (कुल विद्यार्थी-दिवस 6-8): सीधे एडिट करें"
+                            />
+                          ) : (
+                            <span className="text-slate-600 font-bold text-[11px]">-</span>
+                          )}
+                        </td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c12)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c12}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c13)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c13}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c14)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c14}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c15)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c15}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c16)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c16}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c17)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c17}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c18)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c18}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c19)} tabular-nums font-bold text-[10.5px] bg-blue-50/60 whitespace-nowrap align-middle`}>{c19}</td>
+                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{has6to8Data && calc.row6to8.col20_schoolWorkingDays > 0 ? calc.row6to8.col20_schoolWorkingDays : '-'}</td>
+                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{has6to8Data && calc.row6to8.col21_mdmServingDays > 0 ? calc.row6to8.col21_mdmServingDays : '-'}</td>
+                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{has6to8Data && calc.row6to8.col22_avgBeneficiaries > 0 ? calc.row6to8.col22_avgBeneficiaries : '-'}</td>
+                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{has6to8Data && calc.row6to8.col23_enrollment > 0 ? calc.row6to8.col23_enrollment : '-'}</td>
+                        <td className="border border-black p-0.5 text-[8.5px] font-bold text-center break-words align-middle">{has6to8Data && calc.row6to8.col24_remarks ? calc.row6to8.col24_remarks : '-'}</td>
+                      </tr>
+                    );
+                  })()}
 
                   {/* Row 3: कुल योग */}
-                  <tr className="bg-slate-100 font-extrabold border-t-2 border-black" style={{ height: '98px' }}>
-                    <td className="border border-black px-0.5 py-1 font-extrabold align-middle text-center text-[11px]">-</td>
-                    <td className="border border-black px-0.5 py-1 font-black whitespace-nowrap overflow-hidden text-ellipsis align-middle text-[11.5px]">{calc.totalRow.className}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValKg(calc.totalRow.col3_annualAllotment)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValKg(calc.totalRow.col4_prevLifting)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValKg(calc.totalRow.col5_currentLifting)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValKg(calc.totalRow.col6_totalLifting)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValKg(calc.totalRow.col7_prevBalanceRice)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValKg(calc.totalRow.col8_totalAvailableRice)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValKg(calc.totalRow.col9_consumedRice)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{calc.totalRow.col8_totalAvailableRice > 0 ? formatValKg(calc.totalRow.col10_closingBalanceRice) : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 font-mono font-black text-center bg-amber-100 text-[11px] overflow-hidden whitespace-nowrap align-middle">
-                      {calc.totalRow.col11_beneficiaryDays > 0 ? calc.totalRow.col11_beneficiaryDays : '-'}
-                    </td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">
-                      {calc.totalRow.col12_pfmsLimitReceived != null && calc.totalRow.col12_pfmsLimitReceived > 0 ? formatINR(calc.totalRow.col12_pfmsLimitReceived) : '-'}
-                    </td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">
-                      {calc.totalRow.col13_pfmsBalanceAmount != null && calc.totalRow.col13_pfmsBalanceAmount > 0 ? formatINR(calc.totalRow.col13_pfmsBalanceAmount) : '-'}
-                    </td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValINR(calc.totalRow.col14_dalExp)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValINR(calc.totalRow.col15_masalaExp)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValINR(calc.totalRow.col16_sabjiExp)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValINR(calc.totalRow.col17_telExp)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[9.5px] overflow-hidden whitespace-nowrap align-middle">{formatValINR(calc.totalRow.col18_jalawanExp)}</td>
-                    <td className="border border-black px-0.5 py-1 text-right font-mono font-black text-[10.5px] bg-blue-100 text-black overflow-hidden whitespace-nowrap align-middle">{formatValINR(calc.totalRow.col19_totalExp)}</td>
-                    <td className="border border-black px-0.5 py-1 font-mono font-black text-center text-[10px] overflow-hidden whitespace-nowrap align-middle">{calc.totalRow.col20_schoolWorkingDays > 0 ? calc.totalRow.col20_schoolWorkingDays : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 font-mono font-black text-center text-[10px] overflow-hidden whitespace-nowrap align-middle">{calc.totalRow.col21_mdmServingDays > 0 ? calc.totalRow.col21_mdmServingDays : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 font-mono font-black text-center text-[10px] overflow-hidden whitespace-nowrap align-middle">{calc.totalRow.col22_avgBeneficiaries > 0 ? calc.totalRow.col22_avgBeneficiaries : '-'}</td>
-                    <td className="border border-black px-0.5 py-1 font-mono font-black text-center text-[10px] overflow-hidden whitespace-nowrap align-middle">{calc.totalRow.col23_enrollment > 0 ? calc.totalRow.col23_enrollment : '-'}</td>
-                    <td className="border border-black p-0.5 text-center font-bold text-[9px] align-middle">-</td>
-                  </tr>
+                  {(() => {
+                    const c3 = formatValKg(calc.totalRow.col3_annualAllotment);
+                    const c4 = formatValKg(calc.totalRow.col4_prevLifting);
+                    const c5 = formatValKg(calc.totalRow.col5_currentLifting);
+                    const c6 = formatValKg(calc.totalRow.col6_totalLifting);
+                    const c7 = formatValKg(calc.totalRow.col7_prevBalanceRice);
+                    const c8 = formatValKg(calc.totalRow.col8_totalAvailableRice);
+                    const c9 = formatValKg(calc.totalRow.col9_consumedRice);
+                    const c10 = calc.totalRow.col8_totalAvailableRice > 0 ? formatValKg(calc.totalRow.col10_closingBalanceRice) : '-';
+                    const c12 = calc.totalRow.col12_pfmsLimitReceived != null && calc.totalRow.col12_pfmsLimitReceived > 0 ? formatINR(calc.totalRow.col12_pfmsLimitReceived) : '-';
+                    const c13 = calc.totalRow.col13_pfmsBalanceAmount != null && calc.totalRow.col13_pfmsBalanceAmount > 0 ? formatINR(calc.totalRow.col13_pfmsBalanceAmount) : '-';
+                    const c14 = formatValINR(calc.totalRow.col14_dalExp);
+                    const c15 = formatValINR(calc.totalRow.col15_masalaExp);
+                    const c16 = formatValINR(calc.totalRow.col16_sabjiExp);
+                    const c17 = formatValINR(calc.totalRow.col17_telExp);
+                    const c18 = formatValINR(calc.totalRow.col18_jalawanExp);
+                    const c19 = formatValINR(calc.totalRow.col19_totalExp);
+
+                    return (
+                      <tr className="bg-slate-100 font-extrabold border-t-2 border-black" style={{ height: '104px' }}>
+                        <td className="border border-black px-0.5 py-1 font-extrabold align-middle text-center text-[11px]">-</td>
+                        <td className="border border-black px-0.5 py-1 font-black whitespace-nowrap align-middle text-[11px]">{calc.totalRow.className}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c3)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c3}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c4)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c4}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c5)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c5}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c6)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c6}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c7)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c7}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c8)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c8}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c9)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c9}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c10)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c10}</td>
+                        <td className="border border-black px-[2px] py-1 tabular-nums font-black text-center bg-amber-100 text-[11px] whitespace-nowrap align-middle">
+                          {calc.totalRow.col11_beneficiaryDays > 0 ? calc.totalRow.col11_beneficiaryDays : '-'}
+                        </td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c12)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c12}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c13)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c13}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c14)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c14}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c15)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c15}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c16)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c16}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c17)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c17}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c18)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c18}</td>
+                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c19)} tabular-nums font-black text-[10.5px] bg-blue-100 text-black whitespace-nowrap align-middle`}>{c19}</td>
+                        <td className="border border-black px-[2px] py-1 tabular-nums font-black text-center text-[10.5px] whitespace-nowrap align-middle">{calc.totalRow.col20_schoolWorkingDays > 0 ? calc.totalRow.col20_schoolWorkingDays : '-'}</td>
+                        <td className="border border-black px-[2px] py-1 tabular-nums font-black text-center text-[10.5px] whitespace-nowrap align-middle">{calc.totalRow.col21_mdmServingDays > 0 ? calc.totalRow.col21_mdmServingDays : '-'}</td>
+                        <td className="border border-black px-[2px] py-1 tabular-nums font-black text-center text-[10.5px] whitespace-nowrap align-middle">{calc.totalRow.col22_avgBeneficiaries > 0 ? calc.totalRow.col22_avgBeneficiaries : '-'}</td>
+                        <td className="border border-black px-[2px] py-1 tabular-nums font-black text-center text-[10.5px] whitespace-nowrap align-middle">{calc.totalRow.col23_enrollment > 0 ? calc.totalRow.col23_enrollment : '-'}</td>
+                        <td className="border border-black p-0.5 text-center font-bold text-[9px] align-middle">-</td>
+                      </tr>
+                    );
+                  })()}
                 </tbody>
               </table>
             </div>

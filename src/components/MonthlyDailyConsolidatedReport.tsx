@@ -119,45 +119,143 @@ export const MonthlyDailyConsolidatedReport: React.FC<Props> = ({
     let egg = '';
     let fruit = '';
 
-    if (entry.eggCount != null && entry.eggCount > 0) {
-      egg = String(entry.eggCount);
+    if (entry.eggCount != null) {
+      if (isSpecialServingDay || entry.eggCount > 0) {
+        egg = String(entry.eggCount);
+      }
     }
-    if (entry.fruitCount != null && entry.fruitCount > 0) {
-      fruit = String(entry.fruitCount);
+    if (entry.fruitCount != null) {
+      if (isSpecialServingDay || entry.fruitCount > 0) {
+        fruit = String(entry.fruitCount);
+      }
     }
 
     const totalM = (entry.mdmTotalCount != null ? entry.mdmTotalCount : ((Number(entry.count1to5) || 0) + (Number(entry.count6to8) || 0))) || 0;
 
-    // Auto-calculate separate counts on the designated serving day if not explicitly populated
-    if (isSpecialServingDay && totalM > 0 && (!egg || !fruit)) {
-      const eCount = Math.round(totalM * 0.85);
-      const fCount = Math.max(0, totalM - eCount);
-      egg = String(eCount);
-      fruit = String(fCount);
+    // Auto-calculate ONLY when eggCount/fruitCount is null/undefined (never overwrite explicit 0!)
+    if (isSpecialServingDay && totalM > 0) {
+      if (entry.eggCount == null) {
+        egg = String(Math.round(totalM * 0.85));
+      }
+      if (entry.fruitCount == null) {
+        const eggNum = entry.eggCount != null ? Number(entry.eggCount) : Math.round(totalM * 0.85);
+        fruit = String(Math.max(0, totalM - eggNum));
+      }
     }
 
     return { egg, fruit, isSpecialServingDay };
   };
 
-  // Compute Totals
-  const totalPhysicalAttendance = dailyEntries.reduce((sum, e) => {
-    if (e.isHoliday || !e.isMealServed) return sum;
-    const phys = e.physicalAttendance != null ? e.physicalAttendance : e.count1to5 + e.count6to8;
-    return sum + (Number(phys) || 0);
-  }, 0);
+  // Resolve holiday label (e.g. रविवार, शुक्रवार, होली, दीपावली / छठ पूजा, etc.)
+  const getHolidayLabel = (entry?: DailyEntry): string => {
+    if (!entry || !entry.isHoliday) return '';
+    const reason = entry.holidayReason?.trim();
+    if (reason) return reason;
+    if (entry.isSunday || entry.dayOfWeekHindi === 'रविवार') return 'रविवार';
+    if (isFridayClose && entry.dayOfWeekHindi === 'शुक्रवार') return 'शुक्रवार';
+    return 'अवकाश';
+  };
 
-  const totalMdmCount = dailyEntries.reduce((sum, e) => {
+  // Resolve unified synchronized count so भौतिक उपस्थिति and म०भो० ग्रहण करने वाले बच्चों की संख्या are always identical
+  const getSyncedAttendanceCount = (entry?: DailyEntry): number | '' => {
+    if (!entry || entry.isHoliday) return '';
+    const isServed = entry.isMealServed && !entry.isHoliday;
+    const classSum = (Number(entry.count1to5) || 0) + (Number(entry.count6to8) || 0);
+    if (isServed) {
+      if (entry.mdmTotalCount != null && entry.mdmTotalCount > 0) return Number(entry.mdmTotalCount);
+      if (classSum > 0) return classSum;
+      if (entry.physicalAttendance != null && entry.physicalAttendance > 0) return Number(entry.physicalAttendance);
+      return '';
+    }
+    if (entry.mdmTotalCount != null && entry.mdmTotalCount > 0) return Number(entry.mdmTotalCount);
+    if (entry.physicalAttendance != null && entry.physicalAttendance > 0) return Number(entry.physicalAttendance);
+    return '';
+  };
+
+  // Inline editing handler: editing either भौतिक उपस्थिति or म०भो० count keeps both identical
+  // and proportionally updates class 1-5 / 6-8 counts + real-time Egg/Fruit counts
+  const handleDailyAttendanceChange = (dayNum: number, rawValue: string) => {
+    if (!onUpdateDailyEntries) return;
+    const trimmed = rawValue.trim();
+    const numericVal = trimmed === '' ? 0 : Math.max(0, parseInt(trimmed, 10) || 0);
+
+    const updated = dailyEntries.map((entry) => {
+      if (entry.day !== dayNum) return entry;
+
+      const isSunday = entry.dayOfWeekHindi === 'रविवार' || entry.isSunday;
+      const isFriday = entry.dayOfWeekHindi === 'शुक्रवार';
+      const isSpecialServingDay = isFridayClose ? isSunday : (isFriday || isSunday);
+
+      const prevC1 = Number(entry.count1to5) || 0;
+      const prevC2 = Number(entry.count6to8) || 0;
+      const prevSum = prevC1 + prevC2;
+
+      let nextC1 = 0;
+      let nextC2 = 0;
+      if (numericVal > 0) {
+        if (prevSum > 0) {
+          const ratio1 = prevC1 / prevSum;
+          nextC1 = Math.round(numericVal * ratio1);
+          nextC2 = Math.max(0, numericVal - nextC1);
+        } else {
+          const enroll1 = Number(schoolDetails.enroll1to5) || 100;
+          const enroll2 = Number(schoolDetails.enroll6to8) || 80;
+          const ratio1 = enroll1 / (enroll1 + enroll2 || 1);
+          nextC1 = Math.round(numericVal * ratio1);
+          nextC2 = Math.max(0, numericVal - nextC1);
+        }
+      }
+
+      const egg = isSpecialServingDay && numericVal > 0 ? Math.round(numericVal * 0.85) : 0;
+      const fruit = isSpecialServingDay && numericVal > 0 ? Math.max(0, numericVal - egg) : 0;
+
+      return {
+        ...entry,
+        isHoliday: false,
+        holidayReason: '',
+        isMealServed: numericVal > 0,
+        physicalAttendance: numericVal,
+        mdmTotalCount: numericVal,
+        count1to5: nextC1,
+        count6to8: nextC2,
+        eggCount: egg,
+        fruitCount: fruit,
+      };
+    });
+
+    onUpdateDailyEntries(updated);
+  };
+
+  // Inline editing handler for Egg / Fruit counts (allows manual 0 or any positive integer)
+  const handleDailyEggFruitChange = (dayNum: number, field: 'eggCount' | 'fruitCount', rawValue: string) => {
+    if (!onUpdateDailyEntries) return;
+    const trimmed = rawValue.trim();
+    const numericVal = trimmed === '' ? 0 : Math.max(0, parseInt(trimmed, 10) || 0);
+    const updated = dailyEntries.map((entry) => {
+      if (entry.day !== dayNum) return entry;
+      return {
+        ...entry,
+        [field]: numericVal,
+      };
+    });
+    onUpdateDailyEntries(updated);
+  };
+
+  // Compute Totals (भौतिक उपस्थिति and म०भो० total are always equal)
+  const totalSyncedAttendance = dailyEntries.reduce((sum, e) => {
     if (e.isHoliday || !e.isMealServed) return sum;
-    const mdm = e.mdmTotalCount != null ? e.mdmTotalCount : e.count1to5 + e.count6to8;
-    return sum + (Number(mdm) || 0);
+    const val = getSyncedAttendanceCount(e);
+    return sum + (val === '' ? 0 : Number(val));
   }, 0);
+  const totalPhysicalAttendance = totalSyncedAttendance;
+  const totalMdmCount = totalSyncedAttendance;
 
   const totalEggCount = dailyEntries.reduce((sum, e) => {
     if (e.isHoliday || !e.isMealServed) return sum;
     const isSunday = e.dayOfWeekHindi === 'रविवार' || e.isSunday;
     const isFriday = e.dayOfWeekHindi === 'शुक्रवार';
     const isSpecialServingDay = isFridayClose ? isSunday : (isFriday || (isSunday && e.isMealServed));
-    if (e.eggCount != null && e.eggCount > 0) return sum + Number(e.eggCount);
+    if (e.eggCount != null) return sum + Number(e.eggCount);
     if (isSpecialServingDay) {
       const totalM = (e.mdmTotalCount != null ? e.mdmTotalCount : (e.count1to5 + e.count6to8)) || 0;
       return sum + Math.round(totalM * 0.85);
@@ -170,7 +268,7 @@ export const MonthlyDailyConsolidatedReport: React.FC<Props> = ({
     const isSunday = e.dayOfWeekHindi === 'रविवार' || e.isSunday;
     const isFriday = e.dayOfWeekHindi === 'शुक्रवार';
     const isSpecialServingDay = isFridayClose ? isSunday : (isFriday || (isSunday && e.isMealServed));
-    if (e.fruitCount != null && e.fruitCount > 0) return sum + Number(e.fruitCount);
+    if (e.fruitCount != null) return sum + Number(e.fruitCount);
     if (isSpecialServingDay) {
       const totalM = (e.mdmTotalCount != null ? e.mdmTotalCount : (e.count1to5 + e.count6to8)) || 0;
       const egg = Math.round(totalM * 0.85);
@@ -443,28 +541,19 @@ export const MonthlyDailyConsolidatedReport: React.FC<Props> = ({
                   {Array.from({ length: 22 }, (_, idx) => {
                     const dayNum = idx + 1;
                     const entry = page1Entries.find((e) => e.day === dayNum);
-                    const isServed = entry ? entry.isMealServed && !entry.isHoliday : false;
-                    const phys = entry
-                      ? entry.physicalAttendance != null
-                        ? entry.physicalAttendance
-                        : isServed
-                        ? entry.count1to5 + entry.count6to8
-                        : ''
-                      : '';
-                    const mdm = entry
-                      ? entry.mdmTotalCount != null
-                        ? entry.mdmTotalCount
-                        : isServed
-                        ? entry.count1to5 + entry.count6to8
-                        : ''
-                      : '';
+                    const isHoliday = Boolean(entry?.isHoliday);
+                    const holidayLabel = getHolidayLabel(entry);
+                    const isServed = entry ? entry.isMealServed && !isHoliday : false;
+                    const syncedCount = getSyncedAttendanceCount(entry);
                     const { egg, fruit, isSpecialServingDay } = getEggFruitNumbers(entry, isServed);
 
                     return (
                       <tr
                         key={dayNum}
                         style={{ height: `${rowHeightPx}px` }}
-                        className="border-b border-black hover:bg-amber-50/20 transition-colors"
+                        className={`border-b border-black transition-colors ${
+                          isHoliday ? 'bg-rose-50/40' : 'hover:bg-amber-50/20'
+                        }`}
                       >
                         <td className="border border-black p-1 font-mono font-bold text-[11.5px]">
                           {dayNum}
@@ -472,26 +561,73 @@ export const MonthlyDailyConsolidatedReport: React.FC<Props> = ({
                         <td className="border border-black p-1 font-mono font-semibold text-[11px] whitespace-nowrap">
                           {entry ? entry.dateStr : ''}
                         </td>
-                        <td className="border border-black p-1 font-mono font-semibold text-[11.5px]">
-                          {phys !== '' ? phys : entry?.isHoliday ? entry.holidayReason || 'अवकाश' : ''}
-                        </td>
-                        <td className="border border-black p-1 font-mono font-extrabold text-[12.5px] text-slate-950">
-                          {mdm !== '' ? mdm : entry?.isHoliday ? entry.holidayReason || 'अवकाश' : ''}
-                        </td>
-                        <td
-                          className={`border border-black p-1 font-mono font-bold text-[11.5px] ${
-                            isSpecialServingDay && isServed ? 'bg-amber-50/50' : ''
-                          }`}
-                        >
-                          {egg}
-                        </td>
-                        <td
-                          className={`border border-black p-1 font-mono font-bold text-[11.5px] ${
-                            isSpecialServingDay && isServed ? 'bg-amber-50/50' : ''
-                          }`}
-                        >
-                          {fruit}
-                        </td>
+                        {isHoliday ? (
+                          <td
+                            colSpan={4}
+                            className="border border-black p-1 font-bold text-[11.5px] text-rose-900 tracking-wide"
+                          >
+                            {holidayLabel}
+                          </td>
+                        ) : (
+                          <>
+                            <td className="border border-black p-0.5 font-mono font-semibold text-[11.5px]">
+                              {entry ? (
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={syncedCount}
+                                  onChange={(e) => handleDailyAttendanceChange(dayNum, e.target.value)}
+                                  aria-label={`दिन ${dayNum} भौतिक उपस्थिति`}
+                                  className="w-full text-center font-mono font-semibold text-[11.5px] bg-transparent hover:bg-amber-50 focus:bg-amber-50 focus:outline-hidden py-0.5 px-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                />
+                              ) : null}
+                            </td>
+                            <td className="border border-black p-0.5 font-mono font-extrabold text-[12.5px] text-slate-950">
+                              {entry ? (
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={syncedCount}
+                                  onChange={(e) => handleDailyAttendanceChange(dayNum, e.target.value)}
+                                  aria-label={`दिन ${dayNum} म०भो० ग्रहण करने वाले बच्चों की संख्या`}
+                                  className="w-full text-center font-mono font-extrabold text-[12.5px] text-slate-950 bg-transparent hover:bg-amber-50 focus:bg-amber-50 focus:outline-hidden py-0.5 px-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                />
+                              ) : null}
+                            </td>
+                            <td
+                              className={`border border-black p-0.5 font-mono font-bold text-[11.5px] ${
+                                isSpecialServingDay && isServed ? 'bg-amber-50/50' : ''
+                              }`}
+                            >
+                              {entry && isServed ? (
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={egg}
+                                  onChange={(e) => handleDailyEggFruitChange(dayNum, 'eggCount', e.target.value)}
+                                  aria-label={`दिन ${dayNum} अण्डा खाने वाले बच्चों की संख्या`}
+                                  className="w-full text-center font-mono font-bold text-[11.5px] bg-transparent hover:bg-amber-50 focus:bg-amber-50 focus:outline-hidden py-0.5 px-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                />
+                              ) : null}
+                            </td>
+                            <td
+                              className={`border border-black p-0.5 font-mono font-bold text-[11.5px] ${
+                                isSpecialServingDay && isServed ? 'bg-amber-50/50' : ''
+                              }`}
+                            >
+                              {entry && isServed ? (
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={fruit}
+                                  onChange={(e) => handleDailyEggFruitChange(dayNum, 'fruitCount', e.target.value)}
+                                  aria-label={`दिन ${dayNum} फल खाने वाले बच्चों की संख्या`}
+                                  className="w-full text-center font-mono font-bold text-[11.5px] bg-transparent hover:bg-amber-50 focus:bg-amber-50 focus:outline-hidden py-0.5 px-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                />
+                              ) : null}
+                            </td>
+                          </>
+                        )}
                       </tr>
                     );
                   })}
@@ -564,28 +700,19 @@ export const MonthlyDailyConsolidatedReport: React.FC<Props> = ({
                   {Array.from({ length: 9 }, (_, idx) => {
                     const dayNum = idx + 23;
                     const entry = dailyEntries.find((e) => e.day === dayNum);
-                    const isServed = entry ? entry.isMealServed && !entry.isHoliday : false;
-                    const phys = entry
-                      ? entry.physicalAttendance != null
-                        ? entry.physicalAttendance
-                        : isServed
-                        ? entry.count1to5 + entry.count6to8
-                        : ''
-                      : '';
-                    const mdm = entry
-                      ? entry.mdmTotalCount != null
-                        ? entry.mdmTotalCount
-                        : isServed
-                        ? entry.count1to5 + entry.count6to8
-                        : ''
-                      : '';
+                    const isHoliday = Boolean(entry?.isHoliday);
+                    const holidayLabel = getHolidayLabel(entry);
+                    const isServed = entry ? entry.isMealServed && !isHoliday : false;
+                    const syncedCount = getSyncedAttendanceCount(entry);
                     const { egg, fruit, isSpecialServingDay } = getEggFruitNumbers(entry, isServed);
 
                     return (
                       <tr
                         key={dayNum}
                         style={{ height: `${rowHeightPx}px` }}
-                        className="border-b border-black hover:bg-amber-50/20 transition-colors"
+                        className={`border-b border-black transition-colors ${
+                          isHoliday ? 'bg-rose-50/40' : 'hover:bg-amber-50/20'
+                        }`}
                       >
                         <td className="border border-black p-1 font-mono font-bold text-[11.5px]">
                           {dayNum}
@@ -593,26 +720,73 @@ export const MonthlyDailyConsolidatedReport: React.FC<Props> = ({
                         <td className="border border-black p-1 font-mono font-semibold text-[11px] whitespace-nowrap">
                           {entry ? entry.dateStr : ''}
                         </td>
-                        <td className="border border-black p-1 font-mono font-semibold text-[11.5px]">
-                          {phys !== '' ? phys : entry?.isHoliday ? entry.holidayReason || 'अवकाश' : ''}
-                        </td>
-                        <td className="border border-black p-1 font-mono font-extrabold text-[12.5px] text-slate-950">
-                          {mdm !== '' ? mdm : entry?.isHoliday ? entry.holidayReason || 'अवकाश' : ''}
-                        </td>
-                        <td
-                          className={`border border-black p-1 font-mono font-bold text-[11.5px] ${
-                            isSpecialServingDay && isServed ? 'bg-amber-50/50' : ''
-                          }`}
-                        >
-                          {egg}
-                        </td>
-                        <td
-                          className={`border border-black p-1 font-mono font-bold text-[11.5px] ${
-                            isSpecialServingDay && isServed ? 'bg-amber-50/50' : ''
-                          }`}
-                        >
-                          {fruit}
-                        </td>
+                        {isHoliday ? (
+                          <td
+                            colSpan={4}
+                            className="border border-black p-1 font-bold text-[11.5px] text-rose-900 tracking-wide"
+                          >
+                            {holidayLabel}
+                          </td>
+                        ) : (
+                          <>
+                            <td className="border border-black p-0.5 font-mono font-semibold text-[11.5px]">
+                              {entry ? (
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={syncedCount}
+                                  onChange={(e) => handleDailyAttendanceChange(dayNum, e.target.value)}
+                                  aria-label={`दिन ${dayNum} भौतिक उपस्थिति`}
+                                  className="w-full text-center font-mono font-semibold text-[11.5px] bg-transparent hover:bg-amber-50 focus:bg-amber-50 focus:outline-hidden py-0.5 px-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                />
+                              ) : null}
+                            </td>
+                            <td className="border border-black p-0.5 font-mono font-extrabold text-[12.5px] text-slate-950">
+                              {entry ? (
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={syncedCount}
+                                  onChange={(e) => handleDailyAttendanceChange(dayNum, e.target.value)}
+                                  aria-label={`दिन ${dayNum} म०भो० ग्रहण करने वाले बच्चों की संख्या`}
+                                  className="w-full text-center font-mono font-extrabold text-[12.5px] text-slate-950 bg-transparent hover:bg-amber-50 focus:bg-amber-50 focus:outline-hidden py-0.5 px-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                />
+                              ) : null}
+                            </td>
+                            <td
+                              className={`border border-black p-0.5 font-mono font-bold text-[11.5px] ${
+                                isSpecialServingDay && isServed ? 'bg-amber-50/50' : ''
+                              }`}
+                            >
+                              {entry && isServed ? (
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={egg}
+                                  onChange={(e) => handleDailyEggFruitChange(dayNum, 'eggCount', e.target.value)}
+                                  aria-label={`दिन ${dayNum} अण्डा खाने वाले बच्चों की संख्या`}
+                                  className="w-full text-center font-mono font-bold text-[11.5px] bg-transparent hover:bg-amber-50 focus:bg-amber-50 focus:outline-hidden py-0.5 px-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                />
+                              ) : null}
+                            </td>
+                            <td
+                              className={`border border-black p-0.5 font-mono font-bold text-[11.5px] ${
+                                isSpecialServingDay && isServed ? 'bg-amber-50/50' : ''
+                              }`}
+                            >
+                              {entry && isServed ? (
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={fruit}
+                                  onChange={(e) => handleDailyEggFruitChange(dayNum, 'fruitCount', e.target.value)}
+                                  aria-label={`दिन ${dayNum} फल खाने वाले बच्चों की संख्या`}
+                                  className="w-full text-center font-mono font-bold text-[11.5px] bg-transparent hover:bg-amber-50 focus:bg-amber-50 focus:outline-hidden py-0.5 px-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                />
+                              ) : null}
+                            </td>
+                          </>
+                        )}
                       </tr>
                     );
                   })}
@@ -629,10 +803,10 @@ export const MonthlyDailyConsolidatedReport: React.FC<Props> = ({
                       {totalMdmCount || ''}
                     </td>
                     <td className="border border-black p-1 font-mono text-[12px] font-extrabold">
-                      {totalEggCount || ''}
+                      {totalSyncedAttendance > 0 ? totalEggCount : ''}
                     </td>
                     <td className="border border-black p-1 font-mono text-[12px] font-extrabold">
-                      {totalFruitCount || ''}
+                      {totalSyncedAttendance > 0 ? totalFruitCount : ''}
                     </td>
                   </tr>
                 </tbody>

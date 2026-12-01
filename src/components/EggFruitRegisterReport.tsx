@@ -91,7 +91,7 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
       let fruitCount = manual.fruitCount;
 
       if (eggCount == null) {
-        if (dayEntry && dayEntry.eggCount != null && dayEntry.eggCount > 0) {
+        if (dayEntry && dayEntry.eggCount != null) {
           eggCount = dayEntry.eggCount;
         } else if (dayEntry && !dayEntry.isHoliday && dayEntry.isMealServed) {
           const totalMeal = (dayEntry.count1to5 || 0) + (dayEntry.count6to8 || 0);
@@ -102,7 +102,7 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
       }
 
       if (fruitCount == null) {
-        if (dayEntry && dayEntry.fruitCount != null && dayEntry.fruitCount > 0) {
+        if (dayEntry && dayEntry.fruitCount != null) {
           fruitCount = dayEntry.fruitCount;
         } else if (dayEntry && !dayEntry.isHoliday && dayEntry.isMealServed) {
           const totalMeal = (dayEntry.count1to5 || 0) + (dayEntry.count6to8 || 0);
@@ -111,6 +111,15 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
           fruitCount = 0;
         }
       }
+
+      const hasExplicitEgg = Boolean(
+        manual.eggCount != null ||
+        (dayEntry && !dayEntry.isHoliday && dayEntry.isMealServed && (dayEntry.eggCount != null || ((dayEntry.count1to5 || 0) + (dayEntry.count6to8 || 0) > 0)))
+      );
+      const hasExplicitFruit = Boolean(
+        manual.fruitCount != null ||
+        (dayEntry && !dayEntry.isHoliday && dayEntry.isMealServed && (dayEntry.fruitCount != null || ((dayEntry.count1to5 || 0) + (dayEntry.count6to8 || 0) > 0)))
+      );
 
       const totalBeneficiaries = Number(eggCount) + Number(fruitCount);
       const eggCost = Number(eggCount) * eggRate;
@@ -125,14 +134,27 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
       const closingBal = totalFunds - expenditure;
       runningBalance = closingBal;
 
-      const defaultRemark = totalCost > 0 ? 'अण्डा एवं मौसमी फल क्रय कर वितरित किया गया' : (dayEntry?.isHoliday ? 'अवकाश' : '');
+      const isHoliday = Boolean(dayEntry?.isHoliday);
+      const rawHolidayReason = dayEntry?.holidayReason?.trim() || '';
+      const holidayLabel = isHoliday ? (rawHolidayReason || 'अवकाश') : '';
+      const holidayDisplay = !isHoliday
+        ? ''
+        : holidayLabel.includes('अवकाश')
+        ? holidayLabel
+        : `${holidayLabel} (अवकाश)`;
+
+      const defaultRemark = totalCost > 0 ? 'अण्डा एवं मौसमी फल क्रय कर वितरित किया गया' : holidayDisplay;
       const remarks = manual.remarks != null ? manual.remarks : defaultRemark;
 
       list.push({
         weekNum,
         dateStr,
+        isHoliday,
+        holidayDisplay,
         eggCount,
         fruitCount,
+        hasExplicitEgg,
+        hasExplicitFruit,
         totalBeneficiaries,
         eggCost,
         fruitCost,
@@ -186,6 +208,28 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
   };
 
   const handleUpdateManualRow = (weekNum: number, field: string, value: any) => {
+    const dayEntry = eggFruitDays[weekNum - 1];
+    if ((field === 'eggCount' || field === 'fruitCount') && dayEntry && onUpdateDailyEntries) {
+      const updatedEntries = dailyEntries.map((e) =>
+        e.day === dayEntry.day ? { ...e, [field]: value } : e
+      );
+      onUpdateDailyEntries(updatedEntries);
+      // Clear manual override for this field so dailyEntries stays single source of truth
+      const currentManual = eggFruitData.manualEntries || {};
+      const rowManual = { ...(currentManual[weekNum] || {}) };
+      if (field in rowManual) {
+        delete (rowManual as any)[field];
+        onUpdateEggFruitData?.({
+          ...eggFruitData,
+          manualEntries: {
+            ...currentManual,
+            [weekNum]: rowManual,
+          },
+        });
+      }
+      return;
+    }
+
     const currentManual = eggFruitData.manualEntries || {};
     const rowManual = currentManual[weekNum] || {};
     const updated = {
@@ -693,12 +737,20 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
                     {rows.map((row) => {
                       const hasRowData = Boolean(
                         (row.dateStr && row.dateStr !== '-') ||
+                        row.hasExplicitEgg ||
+                        row.hasExplicitFruit ||
                         (row.eggCount && row.eggCount > 0) ||
                         (row.fruitCount && row.fruitCount > 0)
                       );
+                      const showHolidayBanner = row.isHoliday && !(row.eggCount > 0 || row.fruitCount > 0);
 
                       return (
-                        <tr key={row.weekNum} className="h-11 hover:bg-amber-50/20 transition-colors">
+                        <tr
+                          key={row.weekNum}
+                          className={`h-11 transition-colors ${
+                            showHolidayBanner ? 'bg-rose-50/40' : 'hover:bg-amber-50/20'
+                          }`}
+                        >
                           {/* Col 1: Serial No */}
                           <td className="border border-black p-1 font-mono font-bold text-[11px]">
                             {row.weekNum}
@@ -709,77 +761,88 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
                             {row.dateStr && row.dateStr !== '-' ? row.dateStr : '-'}
                           </td>
 
-                          {/* Col 3: Egg Eaters */}
-                          <td className="border border-black p-1 font-mono font-bold text-[11px]">
-                            {hasRowData ? (
-                              <input
-                                type="number"
-                                min="0"
-                                value={row.eggCount > 0 ? row.eggCount : ''}
-                                placeholder="-"
-                                onChange={(e) => handleUpdateManualRow(row.weekNum, 'eggCount', parseInt(e.target.value) || 0)}
-                                className="w-full text-center bg-transparent font-mono font-bold focus:bg-amber-50 focus:outline-hidden"
-                              />
-                            ) : (
-                              <span className="font-bold text-slate-800">-</span>
-                            )}
-                          </td>
+                          {showHolidayBanner ? (
+                            <td
+                              colSpan={12}
+                              className="border border-black p-1 font-bold text-[11.5px] text-rose-900 tracking-wide text-center"
+                            >
+                              {row.holidayDisplay}
+                            </td>
+                          ) : (
+                            <>
+                              {/* Col 3: Egg Eaters */}
+                              <td className="border border-black p-1 font-mono font-bold text-[11px]">
+                                {hasRowData ? (
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    value={row.hasExplicitEgg || row.eggCount > 0 ? row.eggCount : ''}
+                                    placeholder="-"
+                                    onChange={(e) => handleUpdateManualRow(row.weekNum, 'eggCount', e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0))}
+                                    className="w-full text-center bg-transparent font-mono font-bold focus:bg-amber-50 focus:outline-hidden [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                  />
+                                ) : (
+                                  <span className="font-bold text-slate-800">-</span>
+                                )}
+                              </td>
 
-                          {/* Col 4: Fruit Eaters */}
-                          <td className="border border-black p-1 font-mono font-bold text-[11px]">
-                            {hasRowData ? (
-                              <input
-                                type="number"
-                                min="0"
-                                value={row.fruitCount > 0 ? row.fruitCount : ''}
-                                placeholder="-"
-                                onChange={(e) => handleUpdateManualRow(row.weekNum, 'fruitCount', parseInt(e.target.value) || 0)}
-                                className="w-full text-center bg-transparent font-mono font-bold focus:bg-amber-50 focus:outline-hidden"
-                              />
-                            ) : (
-                              <span className="font-bold text-slate-800">-</span>
-                            )}
-                          </td>
+                              {/* Col 4: Fruit Eaters */}
+                              <td className="border border-black p-1 font-mono font-bold text-[11px]">
+                                {hasRowData ? (
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    value={row.hasExplicitFruit || row.fruitCount > 0 ? row.fruitCount : ''}
+                                    placeholder="-"
+                                    onChange={(e) => handleUpdateManualRow(row.weekNum, 'fruitCount', e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0))}
+                                    className="w-full text-center bg-transparent font-mono font-bold focus:bg-amber-50 focus:outline-hidden [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                  />
+                                ) : (
+                                  <span className="font-bold text-slate-800">-</span>
+                                )}
+                              </td>
 
-                          {/* Col 5: Total Beneficiaries (3+4) */}
-                          <td className="border border-black p-1 font-mono font-extrabold text-[11.5px] bg-slate-50/50">
-                            {row.totalBeneficiaries > 0 ? row.totalBeneficiaries : '-'}
-                          </td>
+                              {/* Col 5: Total Beneficiaries (3+4) */}
+                              <td className="border border-black p-1 font-mono font-extrabold text-[11.5px] bg-slate-50/50">
+                                {row.totalBeneficiaries > 0 ? row.totalBeneficiaries : (row.hasExplicitEgg || row.hasExplicitFruit ? 0 : '-')}
+                              </td>
 
-                          {/* Col 6: Egg Cost */}
-                          <td className="border border-black p-1 font-mono font-bold text-[11px]">
-                            {row.eggCost > 0 ? row.eggCost.toFixed(2) : '-'}
-                          </td>
+                              {/* Col 6: Egg Cost */}
+                              <td className="border border-black p-1 font-mono font-bold text-[11px]">
+                                {row.eggCost > 0 ? row.eggCost.toFixed(2) : (row.hasExplicitEgg ? '0.00' : '-')}
+                              </td>
 
-                          {/* Col 7: Fruit Cost */}
-                          <td className="border border-black p-1 font-mono font-bold text-[11px]">
-                            {row.fruitCost > 0 ? row.fruitCost.toFixed(2) : '-'}
-                          </td>
+                              {/* Col 7: Fruit Cost */}
+                              <td className="border border-black p-1 font-mono font-bold text-[11px]">
+                                {row.fruitCost > 0 ? row.fruitCost.toFixed(2) : (row.hasExplicitFruit ? '0.00' : '-')}
+                              </td>
 
-                          {/* Col 8: Total Expenditure (6+7) */}
-                          <td className="border border-black p-1 font-mono font-extrabold text-[11.5px] bg-amber-50/40">
-                            {row.totalCost > 0 ? row.totalCost.toFixed(2) : '-'}
-                          </td>
+                              {/* Col 8: Total Expenditure (6+7) */}
+                              <td className="border border-black p-1 font-mono font-extrabold text-[11.5px] bg-amber-50/40">
+                                {row.totalCost > 0 ? row.totalCost.toFixed(2) : (row.hasExplicitEgg || row.hasExplicitFruit ? '0.00' : '-')}
+                              </td>
 
-                          {/* Col 9: Opening Balance (खाली -> '-') */}
-                          <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
+                              {/* Col 9: Opening Balance (खाली -> '-') */}
+                              <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
 
-                          {/* Col 10: Received Allotment (खाली -> '-') */}
-                          <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
+                              {/* Col 10: Received Allotment (खाली -> '-') */}
+                              <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
 
-                          {/* Col 11: Total Available (खाली -> '-') */}
-                          <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
+                              {/* Col 11: Total Available (खाली -> '-') */}
+                              <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
 
-                          {/* Col 12: Total Exp (Col 8) */}
-                          <td className="border border-black p-1 font-mono font-bold text-[11px]">
-                            {row.expenditure > 0 ? row.expenditure.toFixed(2) : '-'}
-                          </td>
+                              {/* Col 12: Total Exp (Col 8) */}
+                              <td className="border border-black p-1 font-mono font-bold text-[11px]">
+                                {row.expenditure > 0 ? row.expenditure.toFixed(2) : (row.hasExplicitEgg || row.hasExplicitFruit ? '0.00' : '-')}
+                              </td>
 
-                          {/* Col 13: Closing Balance (खाली -> '-') */}
-                          <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
+                              {/* Col 13: Closing Balance (खाली -> '-') */}
+                              <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
 
-                          {/* Col 14: Remarks (खाली -> '-') */}
-                          <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
+                              {/* Col 14: Remarks (खाली -> '-') */}
+                              <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
+                            </>
+                          )}
                         </tr>
                       );
                     })}
@@ -790,13 +853,13 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
                         कुल योग :-
                       </td>
                       <td className="border border-black p-1 font-mono text-[12px] font-extrabold">
-                        {totals.sumEggCount > 0 ? totals.sumEggCount : '-'}
+                        {totals.sumEggCount > 0 ? totals.sumEggCount : (rows.some((r) => r.hasExplicitEgg) ? 0 : '-')}
                       </td>
                       <td className="border border-black p-1 font-mono text-[12px] font-extrabold">
-                        {totals.sumFruitCount > 0 ? totals.sumFruitCount : '-'}
+                        {totals.sumFruitCount > 0 ? totals.sumFruitCount : (rows.some((r) => r.hasExplicitFruit) ? 0 : '-')}
                       </td>
                       <td className="border border-black p-1 font-mono text-[12px] font-extrabold">
-                        {totals.sumBeneficiaries > 0 ? totals.sumBeneficiaries : '-'}
+                        {totals.sumBeneficiaries > 0 ? totals.sumBeneficiaries : (rows.some((r) => r.hasExplicitEgg || r.hasExplicitFruit) ? 0 : '-')}
                       </td>
                       <td className="border border-black p-1 font-mono text-[12px] font-extrabold">
                         {totals.sumEggCost > 0 ? totals.sumEggCost.toFixed(2) : '-'}
