@@ -644,10 +644,10 @@ export const SchoolDetailsForm: React.FC<Props> = ({ data, onUpdateSchoolDetails
             <thead>
               <tr className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
                 <th className="p-3">कक्षा वर्ग</th>
-                <th className="p-3">कॉलम 3: वार्षिक आवंटन (kg)</th>
-                <th className="p-3">कॉलम 4: गत माह तक उठाव (kg)</th>
-                <th className="p-3">कॉलम 5: वर्तमान माह में उठाव (kg)</th>
-                <th className="p-3">कॉलम 7: पूर्व माह का अवशेष (kg)</th>
+                <th className="p-3">कॉलम 3: वित्तीय वर्ष में खाद्यान्न का आवंटन (kg)</th>
+                <th className="p-3">कॉलम 4: गत माह तक खाद्यान्न का उठाव (kg)</th>
+                <th className="p-3">कॉलम 5: वर्तमान माह में खाद्यान्न का उठाव (kg)</th>
+                <th className="p-3">कॉलम 7: विद्यालय में पूर्व माह तक का अवशेष खाद्यान्न की मात्रा (kg)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -749,7 +749,7 @@ export const SchoolDetailsForm: React.FC<Props> = ({ data, onUpdateSchoolDetails
             </tbody>
           </table>
           <p className="text-[11px] text-slate-500 mt-2">
-            * सूत्र: कुल उठाव = कॉलम 4 + 5 | कुल उपलब्ध खाद्यान्न = कॉलम 5 + 7 | अंतिम शेष = कुल उपलब्ध - माह में उपयोग (कॉलम 8 - 9)
+            * सूत्र: कुल खाद्यान्न का उठाव = कॉलम 4 + 5 | कुल उपलब्ध खाद्यान्न = कॉलम 5 + 7 | अंतिम शेष = कुल उपलब्ध - माह में उपयोग (कॉलम 8 - 9)
           </p>
         </div>
       </div>

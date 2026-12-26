@@ -456,10 +456,10 @@ export const OfficialReportPreview: React.FC<Props> = ({ data, onUpdateSchoolDet
                       वित्तीय प्रतिवेदन (परिवर्तन लागत राशि - ₹)
                     </th>
                     <th className="border border-black border-b-0 p-0.5 text-[8.5px] text-center font-extrabold bg-slate-200 align-bottom">कार्य</th>
-                    <th className="border border-black border-b-0 p-0.5 text-[8.5px] text-center font-extrabold bg-slate-200 align-bottom">MDM</th>
+                    <th className="border border-black border-b-0 p-0.5 text-[8.5px] text-center font-extrabold bg-slate-200 align-bottom break-words">मध्याह्न भोजन</th>
                     <th className="border border-black border-b-0 p-0.5 text-[8.5px] text-center font-extrabold bg-slate-200 align-bottom">औसत</th>
-                    <th className="border border-black border-b-0 p-0.5 text-[8.5px] text-center font-extrabold bg-slate-200 align-bottom">छात्र</th>
-                    <th className="border border-black border-b-0 p-0.5 text-[8.5px] text-center font-extrabold bg-slate-200 align-bottom">विशेष</th>
+                    <th rowSpan={2} className="border border-black p-0.5 text-[8.5px] text-center font-extrabold bg-slate-200 align-middle break-words">नामांकन</th>
+                    <th rowSpan={2} className="border border-black p-0.5 text-[8.5px] text-center font-extrabold bg-slate-200 align-middle break-words">अभ्युक्ति</th>
                   </tr>
 
                   {/* Second Detailed Header Row (Row 2: 24 exact columns) */}
@@ -468,32 +468,30 @@ export const OfficialReportPreview: React.FC<Props> = ({ data, onUpdateSchoolDet
                     <th className="border border-black border-t-0 p-0.5 text-center font-extrabold bg-slate-200 align-top text-[9px]">(1-8)</th>
 
                     {/* Col 3 to 11 (भौतिक) */}
-                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">खाद्यान्न आवंटन</th>
-                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">गत माह उठाव</th>
-                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">वर्तमान उठाव</th>
-                    <th className="border border-black px-0.5 py-1 font-extrabold break-words bg-slate-50">कुल उठाव 4+5=6</th>
-                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">पूर्व माह अवशेष (kg)</th>
+                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">वित्तीय वर्ष में खाद्यान्न का आवंटन (kg)</th>
+                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">गत माह तक खाद्यान्न का उठाव (kg)</th>
+                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">वर्तमान माह में खाद्यान्न का उठाव (kg)</th>
+                    <th className="border border-black px-0.5 py-1 font-extrabold break-words bg-slate-50">कुल खाद्यान्न का उठाव (kg) 4+5=6</th>
+                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">विद्यालय में पूर्व माह तक का अवशेष खाद्यान्न की मात्रा (kg)</th>
                     <th className="border border-black px-0.5 py-1 font-extrabold break-words bg-slate-50">कुल उपलब्ध 5+7=8</th>
-                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">उपयोग खाद्यान्न</th>
-                    <th className="border border-black px-0.5 py-1 font-extrabold break-words bg-slate-50">अवशेष 8-9=10</th>
-                    <th className="border border-black px-0.5 py-1 font-extrabold break-words bg-slate-50">लाभान्वित छात्र संख्या</th>
+                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">विद्यालय में माह में उपयोग की गई खाद्यान्न की मात्रा (kg)</th>
+                    <th className="border border-black px-0.5 py-1 font-extrabold break-words bg-slate-50">अवशेष खाद्यान्न की मात्रा (kg) 8-9=10</th>
+                    <th className="border border-black px-0.5 py-1 font-extrabold break-words bg-slate-50">लाभान्वित छात्र/छात्राओं की संख्या</th>
 
                     {/* Col 12 to 19 (वित्तीय) */}
-                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">प्राप्त लिमिट राशि</th>
-                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">PFMS अवशेष राशि</th>
-                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">दाल क्रय व्यय</th>
-                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">नमक मसाला व्यय</th>
-                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">सब्जी मद व्यय</th>
-                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">तेल मद व्यय</th>
-                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">जलावन / गैस व्यय</th>
-                    <th className="border border-black px-0.5 py-1 font-extrabold break-words bg-slate-50">कुल व्यय राशि</th>
+                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">विद्यालय को प्राप्त लिमिट राशि</th>
+                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">वर्तमान में PFMS में अवशेष राशि</th>
+                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">दाल क्रय मद में व्यय की गयी राशि</th>
+                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">नमक एवं मसाला मद में व्यय की गयी राशि</th>
+                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">सब्जी मद में व्यय की गयी राशि</th>
+                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">तेल मद में व्यय की गयी राशि</th>
+                    <th className="border border-black px-0.5 py-1 font-bold break-words bg-slate-50">जलावन अथवा गैस मद में व्यय की गयी राशि</th>
+                    <th className="border border-black px-0.5 py-1 font-extrabold break-words bg-slate-50">कुल व्यय की गयी राशि</th>
 
                     {/* Col 20 to 24 */}
                     <th className="border border-black border-t-0 p-0.5 text-center font-extrabold bg-slate-200 align-top text-[8.5px]">दिवस</th>
-                    <th className="border border-black border-t-0 p-0.5 text-center font-extrabold bg-slate-200 align-top text-[8.5px]">दिवस</th>
+                    <th className="border border-black border-t-0 p-0.5 text-center font-extrabold bg-slate-200 align-top text-[8.5px] break-words">कार्य दिवस</th>
                     <th className="border border-black border-t-0 p-0.5 text-center font-extrabold bg-slate-200 align-top text-[8.5px]">लाभान्वित</th>
-                    <th className="border border-black border-t-0 p-0.5 text-center font-extrabold bg-slate-200 align-top text-[8.5px]">नामांकन</th>
-                    <th className="border border-black border-t-0 p-0.5 text-center font-extrabold bg-slate-200 align-top text-[8.5px]">अभ्युक्ति</th>
                   </tr>
 
                   {/* Third Row: Column Numbers 1 to 24 */}
