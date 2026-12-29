@@ -426,9 +426,9 @@ export const Prapatra1Report: React.FC<Props> = ({
           className="bg-white text-black px-5 py-4 shadow-xl border border-slate-300 font-sans transition-transform report-sheet-page text-[10px] leading-tight"
         >
           {/* Top Form Header */}
-          <div className="flex justify-between items-start text-xs font-bold mb-1">
-            <span>प्रपत्र -1</span>
-            <span>अनुलग्नक - 2</span>
+          <div className="relative flex items-start justify-center text-xs font-bold mb-1">
+            <span className="text-center font-extrabold">प्रपत्र -1</span>
+            <span className="absolute right-0 top-0 whitespace-nowrap">अनुलग्नक - 2</span>
           </div>
 
           <div className="text-center font-bold mb-2 space-y-0.5">
