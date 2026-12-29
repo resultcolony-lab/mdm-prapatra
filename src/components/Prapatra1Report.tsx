@@ -201,10 +201,10 @@ export const Prapatra1Report: React.FC<Props> = ({
 
   // Egg / Fruit Values
   const eggFruitPrev = pData.eggFruitPrevBalance ?? 0;
-  const eggFruitRecv = pData.eggFruitReceived ?? autoValues.eggFruitCost;
-  const eggFruitTotalRecv = eggFruitPrev + eggFruitRecv;
-  const eggFruitSpent = pData.eggFruitSpent ?? autoValues.eggFruitCost;
-  const eggFruitClosing = pData.eggFruitClosingBalance ?? Math.max(0, eggFruitTotalRecv - eggFruitSpent);
+  const eggFruitRecv = pData.eggFruitReceived;
+  const eggFruitTotalRecv = eggFruitPrev + (eggFruitRecv ?? 0);
+  const eggFruitSpent = pData.eggFruitSpent;
+  const eggFruitClosing = pData.eggFruitClosingBalance ?? Math.max(0, eggFruitTotalRecv - (eggFruitSpent ?? 0));
   const eggFruitBeneficiaries = pData.eggFruitBeneficiaryCount ?? autoValues.eggFruitBeneficiaries;
   const eggFruitDays = pData.eggFruitDaysCount ?? autoValues.eggFruitDays;
 
@@ -1028,10 +1028,10 @@ export const Prapatra1Report: React.FC<Props> = ({
                   <td className="p-1 w-[12%] text-right font-mono">
                     <input
                       type="number"
-                      value={eggFruitSpent || ''}
-                      onChange={(e) => handleFieldChange('eggFruitSpent', parseFloat(e.target.value) || 0)}
-                      placeholder="0.00"
-                      className="w-full text-right font-mono bg-transparent outline-none"
+                      value={eggFruitSpent != null ? eggFruitSpent : ''}
+                      onChange={(e) => handleFieldChange('eggFruitSpent', e.target.value === '' ? undefined : parseFloat(e.target.value) || 0)}
+                      placeholder="-"
+                      className={`w-full font-mono bg-transparent outline-none ${eggFruitSpent != null ? 'text-right' : 'text-center placeholder:text-black placeholder:font-bold'}`}
                     />
                   </td>
                 </tr>
@@ -1042,10 +1042,10 @@ export const Prapatra1Report: React.FC<Props> = ({
                   <td className="p-1 text-right font-mono">
                     <input
                       type="number"
-                      value={eggFruitRecv || ''}
-                      onChange={(e) => handleFieldChange('eggFruitReceived', parseFloat(e.target.value) || 0)}
-                      placeholder="0.00"
-                      className="w-full text-right font-mono bg-transparent outline-none"
+                      value={eggFruitRecv != null ? eggFruitRecv : ''}
+                      onChange={(e) => handleFieldChange('eggFruitReceived', e.target.value === '' ? undefined : parseFloat(e.target.value) || 0)}
+                      placeholder="-"
+                      className={`w-full font-mono bg-transparent outline-none ${eggFruitRecv != null ? 'text-right' : 'text-center placeholder:text-black placeholder:font-bold'}`}
                     />
                   </td>
                   <td className="p-1 font-semibold bg-slate-50">अण्डा/मौसमी फल में अवशेष राशि</td>
@@ -1054,7 +1054,7 @@ export const Prapatra1Report: React.FC<Props> = ({
                       type="number"
                       value={eggFruitClosing || ''}
                       onChange={(e) => handleFieldChange('eggFruitClosingBalance', parseFloat(e.target.value) || 0)}
-                      placeholder={formatINR(Math.max(0, eggFruitTotalRecv - eggFruitSpent))}
+                      placeholder={formatINR(Math.max(0, eggFruitTotalRecv - (eggFruitSpent ?? 0)))}
                       className="w-full text-right font-mono font-bold bg-transparent outline-none"
                     />
                   </td>
