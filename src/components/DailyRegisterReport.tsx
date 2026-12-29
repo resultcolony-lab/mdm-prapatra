@@ -118,7 +118,7 @@ export const DailyRegisterReport: React.FC<Props> = ({ data }) => {
       </div>
 
       {/* Printable Sheet */}
-      <div ref={printAreaRef} className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm text-black">
+      <div ref={printAreaRef} className="report-page-container bg-white p-6 rounded-xl border border-slate-200 shadow-sm text-black">
         {/* Header */}
         <div className="text-center border-b border-black pb-3 mb-3">
           <h2 className="text-base font-extrabold text-black">

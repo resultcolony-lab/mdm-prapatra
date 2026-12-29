@@ -41,6 +41,128 @@ function resetTransforms(el: HTMLElement) {
   };
 }
 
+function parseRgb(color: string): { r: number; g: number; b: number; a: number } | null {
+  const match = color.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+  if (!match) return null;
+  return {
+    r: Number(match[1]),
+    g: Number(match[2]),
+    b: Number(match[3]),
+    a: match[4] !== undefined ? Number(match[4]) : 1,
+  };
+}
+
+function isNeutralDarkOrGray(color: string): boolean {
+  const rgb = parseRgb(color);
+  if (!rgb || rgb.a <= 0.05) return false;
+  // Preserve white / near-white text (e.g., on dark backgrounds)
+  if (rgb.r > 235 && rgb.g > 235 && rgb.b > 235) return false;
+  const max = Math.max(rgb.r, rgb.g, rgb.b);
+  const min = Math.min(rgb.r, rgb.g, rgb.b);
+  const avg = (rgb.r + rgb.g + rgb.b) / 3;
+  // Low chroma catches pure black, gray, zinc, neutral, and Tailwind slate shades
+  return max - min <= 45 && avg < 225;
+}
+
+/**
+ * Ensures all exported PDF scripts render bold (font-weight >= 700, preserving
+ * heavier headings) and converts all black/gray/slate text to deep #000000
+ * while keeping intentional vivid accent colors and white-on-dark text intact.
+ */
+function applyBoldDarkPdfStyles(clonedDoc: Document, clonedEl: HTMLElement) {
+  const boldStyle = clonedDoc.createElement('style');
+  boldStyle.textContent = `
+    .pdf-bold-dark,
+    .pdf-bold-dark *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon) {
+      font-weight: 700 !important;
+      letter-spacing: normal !important;
+      word-spacing: normal !important;
+      -webkit-font-smoothing: antialiased;
+    }
+    .pdf-bold-dark h1,
+    .pdf-bold-dark h2,
+    .pdf-bold-dark h3,
+    .pdf-bold-dark strong,
+    .pdf-bold-dark b,
+    .pdf-bold-dark .font-extrabold,
+    .pdf-bold-dark .font-black,
+    .pdf-bold-dark th {
+      font-weight: 800 !important;
+    }
+    .pdf-bold-dark table,
+    .pdf-bold-dark th,
+    .pdf-bold-dark td {
+      border-color: #000000 !important;
+    }
+    .pdf-bold-dark .text-black,
+    .pdf-bold-dark .text-slate-950,
+    .pdf-bold-dark .text-slate-900,
+    .pdf-bold-dark .text-slate-800,
+    .pdf-bold-dark .text-slate-700,
+    .pdf-bold-dark .text-slate-600,
+    .pdf-bold-dark .text-slate-500,
+    .pdf-bold-dark .text-slate-400,
+    .pdf-bold-dark .text-slate-300,
+    .pdf-bold-dark .text-gray-950,
+    .pdf-bold-dark .text-gray-900,
+    .pdf-bold-dark .text-gray-800,
+    .pdf-bold-dark .text-gray-700,
+    .pdf-bold-dark .text-gray-600,
+    .pdf-bold-dark .text-gray-500,
+    .pdf-bold-dark .text-gray-400,
+    .pdf-bold-dark .text-zinc-900,
+    .pdf-bold-dark .text-zinc-800,
+    .pdf-bold-dark .text-zinc-700,
+    .pdf-bold-dark .text-neutral-900,
+    .pdf-bold-dark .text-neutral-800,
+    .pdf-bold-dark .text-neutral-700 {
+      color: #000000 !important;
+      opacity: 1 !important;
+    }
+  `;
+  clonedDoc.head?.appendChild(boldStyle);
+  clonedEl.classList.add('pdf-bold-dark');
+
+  const view = clonedDoc.defaultView;
+  const nodes: HTMLElement[] = [clonedEl, ...Array.from(clonedEl.querySelectorAll<HTMLElement>('*'))];
+  for (const node of nodes) {
+    if (node.namespaceURI === 'http://www.w3.org/2000/svg') continue;
+    node.style.letterSpacing = 'normal';
+    node.style.wordSpacing = 'normal';
+
+    if (view) {
+      const computed = view.getComputedStyle(node);
+      const parsedWeight = parseInt(computed.fontWeight, 10);
+      const isStrongHeading =
+        node.tagName === 'H1' ||
+        node.tagName === 'H2' ||
+        node.tagName === 'H3' ||
+        node.tagName === 'STRONG' ||
+        node.tagName === 'B' ||
+        node.tagName === 'TH' ||
+        node.classList.contains('font-extrabold') ||
+        node.classList.contains('font-black');
+
+      if (!Number.isNaN(parsedWeight) && parsedWeight >= 800) {
+        node.style.setProperty('font-weight', String(parsedWeight), 'important');
+      } else if (isStrongHeading) {
+        node.style.setProperty('font-weight', '800', 'important');
+      } else {
+        node.style.setProperty('font-weight', '700', 'important');
+      }
+
+      if (isNeutralDarkOrGray(computed.color)) {
+        node.style.setProperty('color', '#000000', 'important');
+        if (parseFloat(computed.opacity) > 0 && parseFloat(computed.opacity) < 1) {
+          node.style.setProperty('opacity', '1', 'important');
+        }
+      }
+    } else {
+      node.style.setProperty('font-weight', '700', 'important');
+    }
+  }
+}
+
 /**
  * Downloads a single A4 full-page PDF with high DPI resolution.
  * Fits cleanly onto exactly 1 page (no spillover or blank 2nd page).
@@ -125,16 +247,13 @@ export async function downloadSinglePagePdf({
           span.style.overflow = 'visible';
           span.style.border = 'none';
           if (input.classList.contains('border-b') || input.style.borderBottom) {
-            span.style.borderBottom = '1px dotted black';
+            span.style.borderBottom = '1px dotted #000000';
           }
           input.parentNode?.replaceChild(span, input);
         });
 
-        // 5. Ensure normal letter-spacing across all nodes to preserve Devanagari conjuncts
-        clonedEl.querySelectorAll<HTMLElement>('*').forEach((node) => {
-          node.style.letterSpacing = 'normal';
-          node.style.wordSpacing = 'normal';
-        });
+        // 5. Enforce bold dark black scripts and normal Devanagari spacing across the PDF
+        applyBoldDarkPdfStyles(clonedDoc, clonedEl);
 
         // 6. Isolate clonedEl directly inside clonedDoc.body at (0, 0) so ancestor
         // max-width, overflow-x-auto scrollLeft, padding, or transforms never clip it
@@ -383,16 +502,13 @@ export async function downloadMultiPagePdf({
             span.style.overflow = 'visible';
             span.style.border = 'none';
             if (input.classList.contains('border-b') || input.style.borderBottom) {
-              span.style.borderBottom = '1px dotted black';
+              span.style.borderBottom = '1px dotted #000000';
             }
             input.parentNode?.replaceChild(span, input);
           });
 
-          // 5. Ensure normal letter-spacing across all nodes to preserve Devanagari conjuncts
-          clonedEl.querySelectorAll<HTMLElement>('*').forEach((node) => {
-            node.style.letterSpacing = 'normal';
-            node.style.wordSpacing = 'normal';
-          });
+          // 5. Enforce bold dark black scripts and normal Devanagari spacing across the PDF
+          applyBoldDarkPdfStyles(clonedDoc, clonedEl);
         },
       });
 

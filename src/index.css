@@ -53,13 +53,63 @@
     padding: 2px 2px !important;
     font-size: 7.5pt !important;
     line-height: 1.05 !important;
-    color: #000 !important;
+    color: #000000 !important;
+    font-weight: 700 !important;
   }
 
   table.gov-report-table th {
     background-color: #f0f0f0 !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
     text-align: center !important;
+  }
+
+  .report-page-container,
+  .report-page-container *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon),
+  .report-sheet-page,
+  .report-sheet-page *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon) {
+    font-weight: 700 !important;
+  }
+
+  .report-page-container h1,
+  .report-page-container h2,
+  .report-page-container h3,
+  .report-page-container strong,
+  .report-page-container b,
+  .report-page-container th,
+  .report-page-container .font-extrabold,
+  .report-page-container .font-black,
+  .report-sheet-page h1,
+  .report-sheet-page h2,
+  .report-sheet-page h3,
+  .report-sheet-page strong,
+  .report-sheet-page b,
+  .report-sheet-page th,
+  .report-sheet-page .font-extrabold,
+  .report-sheet-page .font-black {
+    font-weight: 800 !important;
+  }
+
+  .report-page-container .text-black,
+  .report-page-container [class*="text-slate-"],
+  .report-page-container [class*="text-gray-"],
+  .report-page-container [class*="text-zinc-"],
+  .report-page-container [class*="text-neutral-"],
+  .report-sheet-page .text-black,
+  .report-sheet-page [class*="text-slate-"],
+  .report-sheet-page [class*="text-gray-"],
+  .report-sheet-page [class*="text-zinc-"],
+  .report-sheet-page [class*="text-neutral-"] {
+    color: #000000 !important;
+    opacity: 1 !important;
+  }
+
+  .report-page-container table,
+  .report-page-container th,
+  .report-page-container td,
+  .report-sheet-page table,
+  .report-sheet-page th,
+  .report-sheet-page td {
+    border-color: #000000 !important;
   }
 
   .report-sheet-page {
@@ -82,6 +132,8 @@
     border: none !important;
     background: transparent !important;
     box-shadow: none !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
   }
 }
 
