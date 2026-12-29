@@ -147,8 +147,8 @@ export const Prapatra1Report: React.FC<Props> = ({
   const openingCash = pData.openingCash ?? 0;
   const totalOpening = openingBank + openingCash;
 
-  const receipt1to5 = pData.receiptConversion1to5 ?? autoValues.exp1_total;
-  const receipt6to8 = pData.receiptConversion6to8 ?? autoValues.exp6_total;
+  const receipt1to5 = pData.receiptConversion1to5;
+  const receipt6to8 = pData.receiptConversion6to8;
   const receiptCook = pData.receiptCookHonorarium ?? 0;
   const receiptKitchen = pData.receiptKitchenShed ?? 0;
   const receiptUtensils = pData.receiptUtensils ?? 0;
@@ -159,7 +159,7 @@ export const Prapatra1Report: React.FC<Props> = ({
   const receiptExtra2Amount = pData.receiptExtra2Amount ?? 0;
   const receiptExtra2Name = pData.receiptExtra2Name ?? '';
 
-  const totalReceipts = receipt1to5 + receipt6to8 + receiptCook + receiptKitchen + receiptUtensils + receiptOtherAmount + receiptExtra1Amount + receiptExtra2Amount;
+  const totalReceipts = (receipt1to5 ?? 0) + (receipt6to8 ?? 0) + receiptCook + receiptKitchen + receiptUtensils + receiptOtherAmount + receiptExtra1Amount + receiptExtra2Amount;
   const grandTotalIncome = totalOpening + totalReceipts;
 
   // Expenditures 1-5 (At official rate ₹6.78)
@@ -597,10 +597,10 @@ export const Prapatra1Report: React.FC<Props> = ({
                   <td className="p-1 text-right font-mono">
                     <input
                       type="number"
-                      value={receipt1to5 || ''}
-                      onChange={(e) => handleFieldChange('receiptConversion1to5', parseFloat(e.target.value) || 0)}
-                      placeholder={formatINR(autoValues.exp1_total)}
-                      className="w-full text-right font-mono bg-transparent outline-none"
+                      value={receipt1to5 != null ? receipt1to5 : ''}
+                      onChange={(e) => handleFieldChange('receiptConversion1to5', e.target.value === '' ? undefined : parseFloat(e.target.value) || 0)}
+                      placeholder="-"
+                      className={`w-full font-mono bg-transparent outline-none ${receipt1to5 != null ? 'text-right' : 'text-center placeholder:text-black placeholder:font-bold'}`}
                     />
                   </td>
                   <td className="p-1 pl-6">(iii) तेल</td>
@@ -616,10 +616,10 @@ export const Prapatra1Report: React.FC<Props> = ({
                   <td className="p-1 text-right font-mono">
                     <input
                       type="number"
-                      value={receipt6to8 || ''}
-                      onChange={(e) => handleFieldChange('receiptConversion6to8', parseFloat(e.target.value) || 0)}
-                      placeholder={formatINR(autoValues.exp6_total)}
-                      className="w-full text-right font-mono bg-transparent outline-none"
+                      value={receipt6to8 != null ? receipt6to8 : ''}
+                      onChange={(e) => handleFieldChange('receiptConversion6to8', e.target.value === '' ? undefined : parseFloat(e.target.value) || 0)}
+                      placeholder="-"
+                      className={`w-full font-mono bg-transparent outline-none ${receipt6to8 != null ? 'text-right' : 'text-center placeholder:text-black placeholder:font-bold'}`}
                     />
                   </td>
                   <td className="p-1 pl-6">(iv) सब्जी</td>
