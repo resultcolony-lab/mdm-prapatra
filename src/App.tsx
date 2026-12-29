@@ -148,6 +148,45 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 pb-24 md:pb-6 space-y-4 sm:space-y-5">
+        {/* Step-by-Step Hindi Instructions Notice (Hidden in Print) */}
+        <div className="no-print bg-gradient-to-r from-amber-50 via-rose-50 to-indigo-50 rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-sm">
+          <div className="mb-3">
+            <h2 className="text-sm sm:text-base font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-rose-700 via-purple-700 to-indigo-700">
+              महत्वपूर्ण सूचना (प्रपत्र भरने की विधि):
+            </h2>
+          </div>
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs sm:text-[13px] font-bold leading-snug">
+            <li className="flex items-start gap-2 bg-white/85 rounded-xl px-3 py-2 border border-rose-200 text-rose-800">
+              <span className="shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold">1</span>
+              <span>पहले रेट चार्ट में सही दर (Rate) फिक्स कर लें।</span>
+            </li>
+            <li className="flex items-start gap-2 bg-white/85 rounded-xl px-3 py-2 border border-blue-200 text-blue-800">
+              <span className="shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold">2</span>
+              <span>विद्यालय विवरणी एवं स्टॉक में विद्यालय का नाम, पता, कुल नामांकित बच्चों की संख्या आदि अपडेट कर लें।</span>
+            </li>
+            <li className="flex items-start gap-2 bg-white/85 rounded-xl px-3 py-2 border border-emerald-200 text-emerald-800">
+              <span className="shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold">3</span>
+              <span>वर्तमान माह (Current Month) और वर्ष (Year) अपडेट कर लें।</span>
+            </li>
+            <li className="flex items-start gap-2 bg-white/85 rounded-xl px-3 py-2 border border-amber-200 text-amber-900">
+              <span className="shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-600 text-white text-[11px] font-extrabold">4</span>
+              <span>अण्डा एवं फल 85:15 में डिफ़ॉल्ट है, उसे अनटिक कर अपने हिसाब से भरें।</span>
+            </li>
+            <li className="flex items-start gap-2 bg-white/85 rounded-xl px-3 py-2 border border-indigo-200 text-indigo-800">
+              <span className="shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold">5</span>
+              <span>अब कक्षा के हिसाब से प्रत्येक दिन के MDM से लाभान्वित बच्चों की संख्या भरें।</span>
+            </li>
+            <li className="flex items-start gap-2 bg-white/85 rounded-xl px-3 py-2 border border-purple-200 text-purple-800">
+              <span className="shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full bg-purple-600 text-white text-[11px] font-extrabold">6</span>
+              <span>अवकाश (Leave) के दिन जो अवकाश हो, उसे भरें।</span>
+            </li>
+            <li className="flex items-start gap-2 bg-white/85 rounded-xl px-3 py-2 border border-teal-300 text-teal-800 sm:col-span-2 lg:col-span-3">
+              <span className="shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full bg-teal-600 text-white text-[11px] font-extrabold">7</span>
+              <span>अब सभी प्रपत्र डाउनलोड करें।</span>
+            </li>
+          </ol>
+        </div>
+
         {/* Quick Highlights Bar (Hidden in Print) */}
         <div className="no-print bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
