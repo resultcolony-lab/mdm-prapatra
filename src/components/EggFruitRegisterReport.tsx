@@ -377,6 +377,28 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
             page-break-after: avoid !important;
             break-after: avoid !important;
           }
+          #egg-fruit-register-table tbody td {
+            padding: 3px 2px !important;
+            vertical-align: middle !important;
+          }
+          #egg-fruit-register-table tbody tr {
+            height: 54px !important;
+          }
+          #egg-fruit-register-table .ef-cell-text,
+          #egg-fruit-register-table .ef-cell-input {
+            font-weight: 800 !important;
+            color: #000000 !important;
+            line-height: 1.1 !important;
+          }
+        }
+        #egg-fruit-register-table {
+          table-layout: fixed;
+          width: 100%;
+        }
+        #egg-fruit-register-table tbody td {
+          vertical-align: middle;
+          box-sizing: border-box;
+          overflow: hidden;
         }
       `}</style>
 
@@ -677,8 +699,27 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
               </div>
 
               {/* The 14-Column Table */}
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse border-2 border-black text-black text-center text-[10px] leading-tight">
+              <div className="w-full">
+                <table
+                  id="egg-fruit-register-table"
+                  className="w-full border-collapse border-2 border-black text-black text-center text-[10px] leading-tight table-fixed"
+                >
+                  <colgroup>
+                    <col style={{ width: '4.0%' }} />
+                    <col style={{ width: '10.5%' }} />
+                    <col style={{ width: '6.5%' }} />
+                    <col style={{ width: '6.5%' }} />
+                    <col style={{ width: '7.0%' }} />
+                    <col style={{ width: '8.0%' }} />
+                    <col style={{ width: '8.0%' }} />
+                    <col style={{ width: '8.5%' }} />
+                    <col style={{ width: '6.8%' }} />
+                    <col style={{ width: '6.8%' }} />
+                    <col style={{ width: '6.8%' }} />
+                    <col style={{ width: '8.5%' }} />
+                    <col style={{ width: '6.6%' }} />
+                    <col style={{ width: '5.5%' }} />
+                  </colgroup>
                   <thead>
                     {/* Header Row 1: Section Super-headers */}
                     <tr className="bg-slate-100 font-extrabold h-[26px]">
@@ -694,56 +735,56 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
                     </tr>
 
                     {/* Header Row 2: 14 Columns */}
-                    <tr className="bg-slate-100 font-extrabold text-[9.5px] leading-tight h-[42px]">
-                      <th className="border border-black p-1 w-8 text-center align-middle">
+                    <tr className="bg-slate-100 font-extrabold text-[9.5px] leading-tight h-[44px]">
+                      <th className="border border-black p-1 text-center align-middle break-words">
                         क्र० सं०
                       </th>
-                      <th className="border border-black p-1 w-28 text-center align-middle">
+                      <th className="border border-black p-1 text-center align-middle break-words">
                         संबंधित माह के सप्ताह के प्रत्येक शुक्रवार / रविवार की तिथि
                       </th>
-                      <th className="border border-black p-1 w-16 text-center align-middle">
+                      <th className="border border-black p-1 text-center align-middle break-words">
                         अण्डे खाने वाले बच्चों की संख्या
                       </th>
-                      <th className="border border-black p-1 w-16 text-center align-middle">
+                      <th className="border border-black p-1 text-center align-middle break-words">
                         फल खाने वाले बच्चों की संख्या
                       </th>
-                      <th className="border border-black p-1 w-20 text-center align-middle">
+                      <th className="border border-black p-1 text-center align-middle break-words">
                         कुल लाभान्वित बच्चों की संख्या
-                        <div className="text-[8.5px] font-normal">(3+4=5)</div>
+                        <div className="text-[8.5px] font-bold">(3+4=5)</div>
                       </th>
-                      <th className="border border-black p-1 w-20 text-center align-middle">
+                      <th className="border border-black p-1 text-center align-middle break-words">
                         अण्डा क्रय करने में व्यय राशि
-                        <div className="text-[8.5px] font-normal font-mono">(@₹{eggRate})</div>
+                        <div className="text-[8.5px] font-bold font-mono">(@₹{eggRate})</div>
                       </th>
-                      <th className="border border-black p-1 w-20 text-center align-middle">
+                      <th className="border border-black p-1 text-center align-middle break-words">
                         फल क्रय करने में व्यय राशि
-                        <div className="text-[8.5px] font-normal font-mono">(@₹{fruitRate})</div>
+                        <div className="text-[8.5px] font-bold font-mono">(@₹{fruitRate})</div>
                       </th>
-                      <th className="border border-black p-1 w-20 text-center align-middle">
+                      <th className="border border-black p-1 text-center align-middle break-words">
                         कुल व्यय की गयी राशि
-                        <div className="text-[8.5px] font-normal">(6+7=8)</div>
+                        <div className="text-[8.5px] font-bold">(6+7=8)</div>
                       </th>
-                      <th className="border border-black p-1 w-18 text-center align-middle">
+                      <th className="border border-black p-1 text-center align-middle break-words">
                         प्रारंभिक शेष
-                        <div className="text-[8.5px] font-normal">(रुपये में)</div>
+                        <div className="text-[8.5px] font-bold">(रुपये में)</div>
                       </th>
-                      <th className="border border-black p-1 w-18 text-center align-middle">
+                      <th className="border border-black p-1 text-center align-middle break-words">
                         प्राप्त राशि / आवंटन
-                        <div className="text-[8.5px] font-normal">(रुपये में)</div>
+                        <div className="text-[8.5px] font-bold">(रुपये में)</div>
                       </th>
-                      <th className="border border-black p-1 w-20 text-center align-middle">
+                      <th className="border border-black p-1 text-center align-middle break-words">
                         कुल योग (रुपये में)
-                        <div className="text-[8.5px] font-normal">(9+10=11)</div>
+                        <div className="text-[8.5px] font-bold">(9+10=11)</div>
                       </th>
-                      <th className="border border-black p-1 w-20 text-center align-middle">
+                      <th className="border border-black p-1 text-center align-middle break-words">
                         कुल व्यय राशि
-                        <div className="text-[8.5px] font-normal">(रुपये में)</div>
+                        <div className="text-[8.5px] font-bold">(रुपये में)</div>
                       </th>
-                      <th className="border border-black p-1 w-20 text-center align-middle">
+                      <th className="border border-black p-1 text-center align-middle break-words">
                         अवशेष राशि
-                        <div className="text-[8.5px] font-normal">(रुपये में)</div>
+                        <div className="text-[8.5px] font-bold">(रुपये में)</div>
                       </th>
-                      <th className="border border-black p-1 w-24 text-center align-middle">
+                      <th className="border border-black p-1 text-center align-middle break-words">
                         अभ्युक्ति
                       </th>
                     </tr>
@@ -779,34 +820,58 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
                       );
                       const showHolidayBanner = row.isHoliday && !(row.eggCount > 0 || row.fruitCount > 0);
 
+                      const dateText = row.dateStr && row.dateStr !== '-' ? row.dateStr : '-';
+                      const totalBenText = row.totalBeneficiaries > 0
+                        ? String(row.totalBeneficiaries)
+                        : (row.hasExplicitEgg || row.hasExplicitFruit ? '0' : '-');
+                      const eggCostText = row.eggCost > 0
+                        ? row.eggCost.toFixed(2)
+                        : (row.hasExplicitEgg ? '0.00' : '-');
+                      const fruitCostText = row.fruitCost > 0
+                        ? row.fruitCost.toFixed(2)
+                        : (row.hasExplicitFruit ? '0.00' : '-');
+                      const totalCostText = row.totalCost > 0
+                        ? row.totalCost.toFixed(2)
+                        : (row.hasExplicitEgg || row.hasExplicitFruit ? '0.00' : '-');
+                      const expText = row.expenditure > 0
+                        ? row.expenditure.toFixed(2)
+                        : (row.hasExplicitEgg || row.hasExplicitFruit ? '0.00' : '-');
+
+                      const fitNumSize = (txt: string, base = 'text-[13px]') =>
+                        txt.length >= 10 ? 'text-[10.5px]' : txt.length >= 9 ? 'text-[11.5px]' : base;
+
                       return (
                         <tr
                           key={row.weekNum}
-                          className={`h-11 transition-colors ${
+                          className={`h-14 transition-colors ${
                             showHolidayBanner ? 'bg-rose-50/40' : 'hover:bg-amber-50/20'
                           }`}
                         >
                           {/* Col 1: Serial No */}
-                          <td className="border border-black p-1 font-mono font-bold text-[11px]">
-                            {row.weekNum}
+                          <td className="border border-black px-0.5 py-1 text-center align-middle">
+                            <span className="ef-cell-text font-mono font-extrabold text-[14px] leading-none block">
+                              {row.weekNum}
+                            </span>
                           </td>
 
                           {/* Col 2: Date */}
-                          <td className="border border-black p-1 font-mono font-semibold text-[11px] whitespace-nowrap">
-                            {row.dateStr && row.dateStr !== '-' ? row.dateStr : '-'}
+                          <td className="border border-black px-1 py-1 text-center align-middle">
+                            <span className="ef-cell-text font-mono font-extrabold text-[13px] whitespace-nowrap leading-none block">
+                              {dateText}
+                            </span>
                           </td>
 
                           {showHolidayBanner ? (
                             <td
                               colSpan={12}
-                              className="border border-black p-1 font-bold text-[11.5px] text-rose-900 tracking-wide text-center"
+                              className="border border-black px-2 py-1 font-extrabold text-[13.5px] text-rose-900 tracking-wide text-center align-middle break-words"
                             >
                               {row.holidayDisplay}
                             </td>
                           ) : (
                             <>
                               {/* Col 3: Egg Eaters */}
-                              <td className="border border-black p-1 font-mono font-bold text-[11px]">
+                              <td className="border border-black px-0.5 py-1 text-center align-middle">
                                 {hasRowData ? (
                                   <input
                                     type="number"
@@ -814,15 +879,15 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
                                     value={row.hasExplicitEgg || row.eggCount > 0 ? row.eggCount : ''}
                                     placeholder="-"
                                     onChange={(e) => handleUpdateManualRow(row.weekNum, 'eggCount', e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0))}
-                                    className="w-full text-center bg-transparent font-mono font-bold focus:bg-amber-50 focus:outline-hidden [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                    className="ef-cell-input w-full min-w-0 text-center bg-transparent font-mono font-extrabold text-[13.5px] leading-none px-0.5 focus:bg-amber-50 focus:outline-hidden [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                   />
                                 ) : (
-                                  <span className="font-bold text-slate-800">-</span>
+                                  <span className="ef-cell-text font-extrabold text-[14px] text-black leading-none block">-</span>
                                 )}
                               </td>
 
                               {/* Col 4: Fruit Eaters */}
-                              <td className="border border-black p-1 font-mono font-bold text-[11px]">
+                              <td className="border border-black px-0.5 py-1 text-center align-middle">
                                 {hasRowData ? (
                                   <input
                                     type="number"
@@ -830,52 +895,72 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
                                     value={row.hasExplicitFruit || row.fruitCount > 0 ? row.fruitCount : ''}
                                     placeholder="-"
                                     onChange={(e) => handleUpdateManualRow(row.weekNum, 'fruitCount', e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0))}
-                                    className="w-full text-center bg-transparent font-mono font-bold focus:bg-amber-50 focus:outline-hidden [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                    className="ef-cell-input w-full min-w-0 text-center bg-transparent font-mono font-extrabold text-[13.5px] leading-none px-0.5 focus:bg-amber-50 focus:outline-hidden [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                   />
                                 ) : (
-                                  <span className="font-bold text-slate-800">-</span>
+                                  <span className="ef-cell-text font-extrabold text-[14px] text-black leading-none block">-</span>
                                 )}
                               </td>
 
                               {/* Col 5: Total Beneficiaries (3+4) */}
-                              <td className="border border-black p-1 font-mono font-extrabold text-[11.5px] bg-slate-50/50">
-                                {row.totalBeneficiaries > 0 ? row.totalBeneficiaries : (row.hasExplicitEgg || row.hasExplicitFruit ? 0 : '-')}
+                              <td className="border border-black px-0.5 py-1 text-center align-middle bg-slate-50/50">
+                                <span className={`ef-cell-text font-mono font-extrabold tabular-nums whitespace-nowrap leading-none block ${fitNumSize(totalBenText, 'text-[14px]')}`}>
+                                  {totalBenText}
+                                </span>
                               </td>
 
                               {/* Col 6: Egg Cost */}
-                              <td className="border border-black p-1 font-mono font-bold text-[11px]">
-                                {row.eggCost > 0 ? row.eggCost.toFixed(2) : (row.hasExplicitEgg ? '0.00' : '-')}
+                              <td className="border border-black px-0.5 py-1 text-center align-middle">
+                                <span className={`ef-cell-text font-mono font-extrabold tabular-nums whitespace-nowrap leading-none block ${fitNumSize(eggCostText, 'text-[13px]')}`}>
+                                  {eggCostText}
+                                </span>
                               </td>
 
                               {/* Col 7: Fruit Cost */}
-                              <td className="border border-black p-1 font-mono font-bold text-[11px]">
-                                {row.fruitCost > 0 ? row.fruitCost.toFixed(2) : (row.hasExplicitFruit ? '0.00' : '-')}
+                              <td className="border border-black px-0.5 py-1 text-center align-middle">
+                                <span className={`ef-cell-text font-mono font-extrabold tabular-nums whitespace-nowrap leading-none block ${fitNumSize(fruitCostText, 'text-[13px]')}`}>
+                                  {fruitCostText}
+                                </span>
                               </td>
 
                               {/* Col 8: Total Expenditure (6+7) */}
-                              <td className="border border-black p-1 font-mono font-extrabold text-[11.5px] bg-amber-50/40">
-                                {row.totalCost > 0 ? row.totalCost.toFixed(2) : (row.hasExplicitEgg || row.hasExplicitFruit ? '0.00' : '-')}
+                              <td className="border border-black px-0.5 py-1 text-center align-middle bg-amber-50/40">
+                                <span className={`ef-cell-text font-mono font-extrabold tabular-nums whitespace-nowrap leading-none block ${fitNumSize(totalCostText, 'text-[13.5px]')}`}>
+                                  {totalCostText}
+                                </span>
                               </td>
 
                               {/* Col 9: Opening Balance (खाली -> '-') */}
-                              <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
+                              <td className="border border-black px-0.5 py-1 text-center align-middle">
+                                <span className="ef-cell-text font-mono font-extrabold text-[14px] leading-none block">-</span>
+                              </td>
 
                               {/* Col 10: Received Allotment (खाली -> '-') */}
-                              <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
+                              <td className="border border-black px-0.5 py-1 text-center align-middle">
+                                <span className="ef-cell-text font-mono font-extrabold text-[14px] leading-none block">-</span>
+                              </td>
 
                               {/* Col 11: Total Available (खाली -> '-') */}
-                              <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
+                              <td className="border border-black px-0.5 py-1 text-center align-middle">
+                                <span className="ef-cell-text font-mono font-extrabold text-[14px] leading-none block">-</span>
+                              </td>
 
                               {/* Col 12: Total Exp (Col 8) */}
-                              <td className="border border-black p-1 font-mono font-bold text-[11px]">
-                                {row.expenditure > 0 ? row.expenditure.toFixed(2) : (row.hasExplicitEgg || row.hasExplicitFruit ? '0.00' : '-')}
+                              <td className="border border-black px-0.5 py-1 text-center align-middle">
+                                <span className={`ef-cell-text font-mono font-extrabold tabular-nums whitespace-nowrap leading-none block ${fitNumSize(expText, 'text-[13px]')}`}>
+                                  {expText}
+                                </span>
                               </td>
 
                               {/* Col 13: Closing Balance (खाली -> '-') */}
-                              <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
+                              <td className="border border-black px-0.5 py-1 text-center align-middle">
+                                <span className="ef-cell-text font-mono font-extrabold text-[14px] leading-none block">-</span>
+                              </td>
 
                               {/* Col 14: Remarks (खाली -> '-') */}
-                              <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
+                              <td className="border border-black px-0.5 py-1 text-center align-middle">
+                                <span className="ef-cell-text font-mono font-extrabold text-[14px] leading-none block">-</span>
+                              </td>
                             </>
                           )}
                         </tr>
@@ -883,43 +968,81 @@ export const EggFruitRegisterReport: React.FC<Props> = ({
                     })}
 
                     {/* Total Row (कुल योग :-) */}
-                    <tr className="bg-slate-200/90 font-extrabold h-12 border-t-2 border-black">
-                      <td colSpan={2} className="border border-black p-1 text-center font-bold text-[12px]">
-                        कुल योग :-
-                      </td>
-                      <td className="border border-black p-1 font-mono text-[12px] font-extrabold">
-                        {totals.sumEggCount > 0 ? totals.sumEggCount : (rows.some((r) => r.hasExplicitEgg) ? 0 : '-')}
-                      </td>
-                      <td className="border border-black p-1 font-mono text-[12px] font-extrabold">
-                        {totals.sumFruitCount > 0 ? totals.sumFruitCount : (rows.some((r) => r.hasExplicitFruit) ? 0 : '-')}
-                      </td>
-                      <td className="border border-black p-1 font-mono text-[12px] font-extrabold">
-                        {totals.sumBeneficiaries > 0 ? totals.sumBeneficiaries : (rows.some((r) => r.hasExplicitEgg || r.hasExplicitFruit) ? 0 : '-')}
-                      </td>
-                      <td className="border border-black p-1 font-mono text-[12px] font-extrabold">
-                        {totals.sumEggCost > 0 ? totals.sumEggCost.toFixed(2) : '-'}
-                      </td>
-                      <td className="border border-black p-1 font-mono text-[12px] font-extrabold">
-                        {totals.sumFruitCost > 0 ? totals.sumFruitCost.toFixed(2) : '-'}
-                      </td>
-                      <td className="border border-black p-1 font-mono text-[13px] font-extrabold text-slate-950 bg-amber-100/60">
-                        {totals.sumTotalCost > 0 ? totals.sumTotalCost.toFixed(2) : '-'}
-                      </td>
-                      {/* Col 9: खाली -> '-' */}
-                      <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
-                      {/* Col 10: खाली -> '-' */}
-                      <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
-                      {/* Col 11: खाली -> '-' */}
-                      <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
-                      {/* Col 12: कुल व्यय राशि */}
-                      <td className="border border-black p-1 font-mono text-[12px] font-extrabold">
-                        {totals.totalSpent > 0 ? totals.totalSpent.toFixed(2) : '-'}
-                      </td>
-                      {/* Col 13: खाली -> '-' */}
-                      <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
-                      {/* Col 14: खाली -> '-' */}
-                      <td className="border border-black p-1 font-mono text-center font-bold text-[12px]">-</td>
-                    </tr>
+                    {(() => {
+                      const sumEggCountText = totals.sumEggCount > 0 ? String(totals.sumEggCount) : (rows.some((r) => r.hasExplicitEgg) ? '0' : '-');
+                      const sumFruitCountText = totals.sumFruitCount > 0 ? String(totals.sumFruitCount) : (rows.some((r) => r.hasExplicitFruit) ? '0' : '-');
+                      const sumBenText = totals.sumBeneficiaries > 0 ? String(totals.sumBeneficiaries) : (rows.some((r) => r.hasExplicitEgg || r.hasExplicitFruit) ? '0' : '-');
+                      const sumEggCostText = totals.sumEggCost > 0 ? totals.sumEggCost.toFixed(2) : '-';
+                      const sumFruitCostText = totals.sumFruitCost > 0 ? totals.sumFruitCost.toFixed(2) : '-';
+                      const sumTotalCostText = totals.sumTotalCost > 0 ? totals.sumTotalCost.toFixed(2) : '-';
+                      const totalSpentText = totals.totalSpent > 0 ? totals.totalSpent.toFixed(2) : '-';
+                      const fitTotalSize = (txt: string, base = 'text-[13px]') =>
+                        txt.length >= 10 ? 'text-[10.5px]' : txt.length >= 9 ? 'text-[11.5px]' : base;
+
+                      return (
+                        <tr className="bg-slate-200/90 font-extrabold h-14 border-t-2 border-black">
+                          <td colSpan={2} className="border border-black px-1 py-1 text-center align-middle font-extrabold text-[13.5px]">
+                            कुल योग :-
+                          </td>
+                          <td className="border border-black px-0.5 py-1 text-center align-middle">
+                            <span className={`ef-cell-text font-mono font-extrabold tabular-nums whitespace-nowrap leading-none block ${fitTotalSize(sumEggCountText, 'text-[13.5px]')}`}>
+                              {sumEggCountText}
+                            </span>
+                          </td>
+                          <td className="border border-black px-0.5 py-1 text-center align-middle">
+                            <span className={`ef-cell-text font-mono font-extrabold tabular-nums whitespace-nowrap leading-none block ${fitTotalSize(sumFruitCountText, 'text-[13.5px]')}`}>
+                              {sumFruitCountText}
+                            </span>
+                          </td>
+                          <td className="border border-black px-0.5 py-1 text-center align-middle">
+                            <span className={`ef-cell-text font-mono font-extrabold tabular-nums whitespace-nowrap leading-none block ${fitTotalSize(sumBenText, 'text-[14px]')}`}>
+                              {sumBenText}
+                            </span>
+                          </td>
+                          <td className="border border-black px-0.5 py-1 text-center align-middle">
+                            <span className={`ef-cell-text font-mono font-extrabold tabular-nums whitespace-nowrap leading-none block ${fitTotalSize(sumEggCostText, 'text-[13px]')}`}>
+                              {sumEggCostText}
+                            </span>
+                          </td>
+                          <td className="border border-black px-0.5 py-1 text-center align-middle">
+                            <span className={`ef-cell-text font-mono font-extrabold tabular-nums whitespace-nowrap leading-none block ${fitTotalSize(sumFruitCostText, 'text-[13px]')}`}>
+                              {sumFruitCostText}
+                            </span>
+                          </td>
+                          <td className="border border-black px-0.5 py-1 text-center align-middle bg-amber-100/60">
+                            <span className={`ef-cell-text font-mono font-extrabold tabular-nums whitespace-nowrap leading-none block ${fitTotalSize(sumTotalCostText, 'text-[13.5px]')}`}>
+                              {sumTotalCostText}
+                            </span>
+                          </td>
+                          {/* Col 9: खाली -> '-' */}
+                          <td className="border border-black px-0.5 py-1 text-center align-middle">
+                            <span className="ef-cell-text font-mono font-extrabold text-[14px] leading-none block">-</span>
+                          </td>
+                          {/* Col 10: खाली -> '-' */}
+                          <td className="border border-black px-0.5 py-1 text-center align-middle">
+                            <span className="ef-cell-text font-mono font-extrabold text-[14px] leading-none block">-</span>
+                          </td>
+                          {/* Col 11: खाली -> '-' */}
+                          <td className="border border-black px-0.5 py-1 text-center align-middle">
+                            <span className="ef-cell-text font-mono font-extrabold text-[14px] leading-none block">-</span>
+                          </td>
+                          {/* Col 12: कुल व्यय राशि */}
+                          <td className="border border-black px-0.5 py-1 text-center align-middle">
+                            <span className={`ef-cell-text font-mono font-extrabold tabular-nums whitespace-nowrap leading-none block ${fitTotalSize(totalSpentText, 'text-[13px]')}`}>
+                              {totalSpentText}
+                            </span>
+                          </td>
+                          {/* Col 13: खाली -> '-' */}
+                          <td className="border border-black px-0.5 py-1 text-center align-middle">
+                            <span className="ef-cell-text font-mono font-extrabold text-[14px] leading-none block">-</span>
+                          </td>
+                          {/* Col 14: खाली -> '-' */}
+                          <td className="border border-black px-0.5 py-1 text-center align-middle">
+                            <span className="ef-cell-text font-mono font-extrabold text-[14px] leading-none block">-</span>
+                          </td>
+                        </tr>
+                      );
+                    })()}
                   </tbody>
                 </table>
               </div>
