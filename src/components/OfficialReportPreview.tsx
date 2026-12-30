@@ -74,7 +74,30 @@ export const OfficialReportPreview: React.FC<Props> = ({ data, onUpdateSchoolDet
     return formatINR(val);
   };
 
-  const cellAlign = (displayVal: string) => (displayVal === '-' ? 'text-center' : 'text-right');
+  const renderVerticalCell = (
+    rawVal: string | number,
+    options?: { fontSize?: string; isRemarks?: boolean }
+  ) => {
+    const text = String(rawVal ?? '-').trim() || '-';
+    if (text === '-') {
+      return (
+        <div className="prapatra-vwrap">
+          <span className="font-extrabold text-[15px] text-black leading-none">-</span>
+        </div>
+      );
+    }
+    const isLongRemark = options?.isRemarks && text.length > 16;
+    return (
+      <div className="prapatra-vwrap">
+        <span
+          className={`prapatra-vtext tabular-nums ${isLongRemark ? 'prapatra-vtext-wrap' : ''}`}
+          style={options?.fontSize ? { fontSize: options.fontSize } : undefined}
+        >
+          {text}
+        </span>
+      </div>
+    );
+  };
 
   const handleDownloadDirectPdf = async () => {
     if (!printAreaRef.current) return;
@@ -156,6 +179,75 @@ export const OfficialReportPreview: React.FC<Props> = ({ data, onUpdateSchoolDet
             font-size: 6.8pt !important;
             line-height: 1.08 !important;
           }
+          #official-prapatra-k table.gov-report-table td.prapatra-vcell {
+            padding: 1px 0 !important;
+            height: 148px !important;
+          }
+          #official-prapatra-k .prapatra-vwrap {
+            height: 144px !important;
+          }
+          #official-prapatra-k .prapatra-vtext,
+          #official-prapatra-k .prapatra-vinput {
+            font-size: 11pt !important;
+            line-height: 1.05 !important;
+            font-weight: 800 !important;
+            color: #000000 !important;
+          }
+          #official-prapatra-k .prapatra-vtext-wrap {
+            font-size: 9pt !important;
+          }
+        }
+        #official-prapatra-k .prapatra-vcell {
+          padding: 1px 0 !important;
+          vertical-align: middle !important;
+          text-align: center !important;
+          height: 148px;
+        }
+        #official-prapatra-k .prapatra-vwrap {
+          position: relative;
+          width: 100%;
+          height: 144px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: visible;
+        }
+        #official-prapatra-k .prapatra-vtext {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          transform: translate(-50%, -50%) rotate(-90deg);
+          transform-origin: center center;
+          white-space: nowrap;
+          display: inline-block;
+          text-align: center;
+          font-size: 14.5px;
+          line-height: 1.05;
+          font-weight: 800;
+          color: #000000;
+        }
+        #official-prapatra-k .prapatra-vtext-wrap {
+          white-space: normal;
+          width: 138px;
+          font-size: 12px;
+          line-height: 1.1;
+        }
+        #official-prapatra-k .prapatra-vinput {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          transform: translate(-50%, -50%) rotate(-90deg);
+          transform-origin: center center;
+          width: 128px;
+          text-align: center;
+          font-size: 14.5px;
+          line-height: 1.05;
+          font-weight: 800;
+          color: #000000;
+          background: transparent;
+          border: none;
+          outline: none;
+          padding: 2px 0;
         }
         input[type=number]::-webkit-inner-spin-button,
         input[type=number]::-webkit-outer-spin-button {
@@ -514,44 +606,46 @@ export const OfficialReportPreview: React.FC<Props> = ({ data, onUpdateSchoolDet
                     const c19 = formatValINR(calc.row1to5.col19_totalExp);
 
                     return (
-                      <tr className="hover:bg-slate-50 transition" style={{ height: '100px' }}>
-                        <td className="border border-black px-0.5 py-1 text-center font-extrabold text-[11px] align-middle">{calc.row1to5.sNo}</td>
-                        <td className="border border-black px-0.5 py-1 font-bold whitespace-nowrap align-middle text-[10.5px]">{calc.row1to5.className}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c3)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c3}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c4)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c4}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c5)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c5}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c6)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c6}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c7)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c7}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c8)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c8}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c9)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c9}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c10)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c10}</td>
-                        <td className="border border-black p-0 tabular-nums font-bold text-center bg-amber-50/70 align-middle">
-                          <input
-                            type="number"
-                            min="0"
-                            value={schoolDetails.overrideStudentDays1to5 ?? (calc.row1to5.col11_beneficiaryDays > 0 ? calc.row1to5.col11_beneficiaryDays : '')}
-                            placeholder="-"
-                            onChange={(e) => {
-                              const val = e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10) || 0);
-                              onUpdateSchoolDetails?.({ ...schoolDetails, overrideStudentDays1to5: val });
-                            }}
-                            className="w-full text-center tabular-nums font-bold bg-transparent outline-none focus:bg-amber-200 rounded text-[11px] py-1 px-0.5"
-                            title="कॉलम 11 (कुल विद्यार्थी-दिवस 1-5): सीधे एडिट करें"
-                          />
+                      <tr className="hover:bg-slate-50 transition" style={{ height: '148px' }}>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(calc.row1to5.sNo, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(calc.row1to5.className, { fontSize: '15.5px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c3)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c4)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c5)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c6)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c7)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c8)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c9)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c10)}</td>
+                        <td className="border border-black prapatra-vcell bg-amber-50/70">
+                          <div className="prapatra-vwrap">
+                            <input
+                              type="number"
+                              min="0"
+                              value={schoolDetails.overrideStudentDays1to5 ?? (calc.row1to5.col11_beneficiaryDays > 0 ? calc.row1to5.col11_beneficiaryDays : '')}
+                              placeholder="-"
+                              onChange={(e) => {
+                                const val = e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10) || 0);
+                                onUpdateSchoolDetails?.({ ...schoolDetails, overrideStudentDays1to5: val });
+                              }}
+                              className="prapatra-vinput tabular-nums focus:bg-amber-200 rounded"
+                              title="कॉलम 11 (कुल विद्यार्थी-दिवस 1-5): सीधे एडिट करें"
+                            />
+                          </div>
                         </td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c12)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c12}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c13)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c13}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c14)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c14}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c15)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c15}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c16)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c16}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c17)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c17}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c18)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c18}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c19)} tabular-nums font-bold text-[10.5px] bg-blue-50/60 whitespace-nowrap align-middle`}>{c19}</td>
-                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{calc.row1to5.col20_schoolWorkingDays > 0 ? calc.row1to5.col20_schoolWorkingDays : '-'}</td>
-                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{calc.row1to5.col21_mdmServingDays > 0 ? calc.row1to5.col21_mdmServingDays : '-'}</td>
-                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{calc.row1to5.col22_avgBeneficiaries > 0 ? calc.row1to5.col22_avgBeneficiaries : '-'}</td>
-                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{calc.row1to5.col23_enrollment > 0 ? calc.row1to5.col23_enrollment : '-'}</td>
-                        <td className="border border-black p-0.5 text-[8.5px] font-bold text-center break-words align-middle">{calc.row1to5.col24_remarks || '-'}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c12)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c13)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c14)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c15)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c16)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c17)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c18)}</td>
+                        <td className="border border-black prapatra-vcell bg-blue-50/60">{renderVerticalCell(c19, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(calc.row1to5.col20_schoolWorkingDays > 0 ? calc.row1to5.col20_schoolWorkingDays : '-', { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(calc.row1to5.col21_mdmServingDays > 0 ? calc.row1to5.col21_mdmServingDays : '-', { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(calc.row1to5.col22_avgBeneficiaries > 0 ? calc.row1to5.col22_avgBeneficiaries : '-', { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(calc.row1to5.col23_enrollment > 0 ? calc.row1to5.col23_enrollment : '-', { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(calc.row1to5.col24_remarks || '-', { isRemarks: true })}</td>
                       </tr>
                     );
                   })()}
@@ -576,48 +670,50 @@ export const OfficialReportPreview: React.FC<Props> = ({ data, onUpdateSchoolDet
                     const c19 = has6to8Data ? formatValINR(calc.row6to8.col19_totalExp) : '-';
 
                     return (
-                      <tr className="hover:bg-slate-50 transition" style={{ height: '100px' }}>
-                        <td className="border border-black px-0.5 py-1 text-center font-extrabold text-[11px] align-middle">{calc.row6to8.sNo}</td>
-                        <td className="border border-black px-0.5 py-1 font-bold whitespace-nowrap align-middle text-[10.5px]">{calc.row6to8.className}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c3)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c3}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c4)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c4}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c5)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c5}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c6)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c6}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c7)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c7}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c8)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c8}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c9)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c9}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c10)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c10}</td>
-                        <td className="border border-black p-0 tabular-nums font-bold text-center bg-amber-50/70 align-middle">
+                      <tr className="hover:bg-slate-50 transition" style={{ height: '148px' }}>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(calc.row6to8.sNo, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(calc.row6to8.className, { fontSize: '15.5px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c3)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c4)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c5)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c6)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c7)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c8)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c9)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c10)}</td>
+                        <td className="border border-black prapatra-vcell bg-amber-50/70">
                           {has6to8Data ? (
-                            <input
-                              type="number"
-                              min="0"
-                              value={schoolDetails.overrideStudentDays6to8 ?? (calc.row6to8.col11_beneficiaryDays > 0 ? calc.row6to8.col11_beneficiaryDays : '')}
-                              placeholder="-"
-                              onChange={(e) => {
-                                const val = e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10) || 0);
-                                onUpdateSchoolDetails?.({ ...schoolDetails, overrideStudentDays6to8: val });
-                              }}
-                              className="w-full text-center tabular-nums font-bold bg-transparent outline-none focus:bg-amber-200 rounded text-[11px] py-1 px-0.5"
-                              title="कॉलम 11 (कुल विद्यार्थी-दिवस 6-8): सीधे एडिट करें"
-                            />
+                            <div className="prapatra-vwrap">
+                              <input
+                                type="number"
+                                min="0"
+                                value={schoolDetails.overrideStudentDays6to8 ?? (calc.row6to8.col11_beneficiaryDays > 0 ? calc.row6to8.col11_beneficiaryDays : '')}
+                                placeholder="-"
+                                onChange={(e) => {
+                                  const val = e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10) || 0);
+                                  onUpdateSchoolDetails?.({ ...schoolDetails, overrideStudentDays6to8: val });
+                                }}
+                                className="prapatra-vinput tabular-nums focus:bg-amber-200 rounded"
+                                title="कॉलम 11 (कुल विद्यार्थी-दिवस 6-8): सीधे एडिट करें"
+                              />
+                            </div>
                           ) : (
-                            <span className="text-slate-600 font-bold text-[11px]">-</span>
+                            renderVerticalCell('-')
                           )}
                         </td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c12)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c12}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c13)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c13}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c14)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c14}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c15)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c15}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c16)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c16}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c17)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c17}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c18)} tabular-nums font-bold text-[10px] whitespace-nowrap align-middle`}>{c18}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c19)} tabular-nums font-bold text-[10.5px] bg-blue-50/60 whitespace-nowrap align-middle`}>{c19}</td>
-                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{has6to8Data && calc.row6to8.col20_schoolWorkingDays > 0 ? calc.row6to8.col20_schoolWorkingDays : '-'}</td>
-                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{has6to8Data && calc.row6to8.col21_mdmServingDays > 0 ? calc.row6to8.col21_mdmServingDays : '-'}</td>
-                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{has6to8Data && calc.row6to8.col22_avgBeneficiaries > 0 ? calc.row6to8.col22_avgBeneficiaries : '-'}</td>
-                        <td className="border border-black px-[2px] py-1 tabular-nums font-bold text-center text-[10.5px] whitespace-nowrap align-middle">{has6to8Data && calc.row6to8.col23_enrollment > 0 ? calc.row6to8.col23_enrollment : '-'}</td>
-                        <td className="border border-black p-0.5 text-[8.5px] font-bold text-center break-words align-middle">{has6to8Data && calc.row6to8.col24_remarks ? calc.row6to8.col24_remarks : '-'}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c12)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c13)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c14)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c15)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c16)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c17)}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c18)}</td>
+                        <td className="border border-black prapatra-vcell bg-blue-50/60">{renderVerticalCell(c19, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(has6to8Data && calc.row6to8.col20_schoolWorkingDays > 0 ? calc.row6to8.col20_schoolWorkingDays : '-', { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(has6to8Data && calc.row6to8.col21_mdmServingDays > 0 ? calc.row6to8.col21_mdmServingDays : '-', { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(has6to8Data && calc.row6to8.col22_avgBeneficiaries > 0 ? calc.row6to8.col22_avgBeneficiaries : '-', { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(has6to8Data && calc.row6to8.col23_enrollment > 0 ? calc.row6to8.col23_enrollment : '-', { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(has6to8Data && calc.row6to8.col24_remarks ? calc.row6to8.col24_remarks : '-', { isRemarks: true })}</td>
                       </tr>
                     );
                   })()}
@@ -642,33 +738,33 @@ export const OfficialReportPreview: React.FC<Props> = ({ data, onUpdateSchoolDet
                     const c19 = formatValINR(calc.totalRow.col19_totalExp);
 
                     return (
-                      <tr className="bg-slate-100 font-extrabold border-t-2 border-black" style={{ height: '104px' }}>
-                        <td className="border border-black px-0.5 py-1 font-extrabold align-middle text-center text-[11px]">-</td>
-                        <td className="border border-black px-0.5 py-1 font-black whitespace-nowrap align-middle text-[11px]">{calc.totalRow.className}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c3)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c3}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c4)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c4}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c5)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c5}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c6)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c6}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c7)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c7}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c8)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c8}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c9)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c9}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c10)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c10}</td>
-                        <td className="border border-black px-[2px] py-1 tabular-nums font-black text-center bg-amber-100 text-[11px] whitespace-nowrap align-middle">
-                          {calc.totalRow.col11_beneficiaryDays > 0 ? calc.totalRow.col11_beneficiaryDays : '-'}
+                      <tr className="bg-slate-100 font-extrabold border-t-2 border-black" style={{ height: '150px' }}>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell('-')}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(calc.totalRow.className, { fontSize: '16px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c3, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c4, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c5, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c6, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c7, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c8, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c9, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c10, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell bg-amber-100">
+                          {renderVerticalCell(calc.totalRow.col11_beneficiaryDays > 0 ? calc.totalRow.col11_beneficiaryDays : '-', { fontSize: '15.5px' })}
                         </td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c12)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c12}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c13)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c13}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c14)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c14}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c15)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c15}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c16)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c16}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c17)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c17}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c18)} tabular-nums font-black text-[10px] whitespace-nowrap align-middle`}>{c18}</td>
-                        <td className={`border border-black px-[2px] py-1 ${cellAlign(c19)} tabular-nums font-black text-[10.5px] bg-blue-100 text-black whitespace-nowrap align-middle`}>{c19}</td>
-                        <td className="border border-black px-[2px] py-1 tabular-nums font-black text-center text-[10.5px] whitespace-nowrap align-middle">{calc.totalRow.col20_schoolWorkingDays > 0 ? calc.totalRow.col20_schoolWorkingDays : '-'}</td>
-                        <td className="border border-black px-[2px] py-1 tabular-nums font-black text-center text-[10.5px] whitespace-nowrap align-middle">{calc.totalRow.col21_mdmServingDays > 0 ? calc.totalRow.col21_mdmServingDays : '-'}</td>
-                        <td className="border border-black px-[2px] py-1 tabular-nums font-black text-center text-[10.5px] whitespace-nowrap align-middle">{calc.totalRow.col22_avgBeneficiaries > 0 ? calc.totalRow.col22_avgBeneficiaries : '-'}</td>
-                        <td className="border border-black px-[2px] py-1 tabular-nums font-black text-center text-[10.5px] whitespace-nowrap align-middle">{calc.totalRow.col23_enrollment > 0 ? calc.totalRow.col23_enrollment : '-'}</td>
-                        <td className="border border-black p-0.5 text-center font-bold text-[9px] align-middle">-</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c12, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c13, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c14, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c15, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c16, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c17, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(c18, { fontSize: '15px' })}</td>
+                        <td className="border border-black prapatra-vcell bg-blue-100">{renderVerticalCell(c19, { fontSize: '15.5px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(calc.totalRow.col20_schoolWorkingDays > 0 ? calc.totalRow.col20_schoolWorkingDays : '-', { fontSize: '15.5px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(calc.totalRow.col21_mdmServingDays > 0 ? calc.totalRow.col21_mdmServingDays : '-', { fontSize: '15.5px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(calc.totalRow.col22_avgBeneficiaries > 0 ? calc.totalRow.col22_avgBeneficiaries : '-', { fontSize: '15.5px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell(calc.totalRow.col23_enrollment > 0 ? calc.totalRow.col23_enrollment : '-', { fontSize: '15.5px' })}</td>
+                        <td className="border border-black prapatra-vcell">{renderVerticalCell('-')}</td>
                       </tr>
                     );
                   })()}
