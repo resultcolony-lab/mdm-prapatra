@@ -6,6 +6,127 @@ const ACTIVE_MONTH_KEY = 'bihar_pm_poshan_active_month_id';
 
 const HINDI_DAYS = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
 
+export const MONTH_NAMES_HI = [
+  'जनवरी',
+  'फ़रवरी',
+  'मार्च',
+  'अप्रैल',
+  'मई',
+  'जून',
+  'जुलाई',
+  'अगस्त',
+  'सितंबर',
+  'अक्टूबर',
+  'नवंबर',
+  'दिसंबर',
+];
+
+export function getMonthNumberFromHindi(monthName: string): number | null {
+  const normalized = (monthName || '').trim().replace(/\u093C/g, '');
+  const idx = MONTH_NAMES_HI.findIndex((m) => m.replace(/\u093C/g, '') === normalized);
+  if (idx >= 0) return idx + 1;
+  const aliases: Record<string, number> = {
+    फरवरी: 2,
+    सितम्बर: 9,
+    अक्तूबर: 10,
+    नवम्बर: 11,
+    दिसम्बर: 12,
+  };
+  return aliases[normalized] ?? null;
+}
+
+export function getFinancialYearForMonth(year: number, monthNum: number): string {
+  const startYear = monthNum >= 4 ? year : year - 1;
+  const endShort = String((startYear + 1) % 100).padStart(2, '0');
+  return `${startYear}-${endShort}`;
+}
+
+export function syncDailyEntriesToMonthYear(
+  existingEntries: DailyEntry[],
+  year: number,
+  monthNum: number,
+  weeklyOff: 'sunday' | 'friday' = 'sunday'
+): DailyEntry[] {
+  const daysInMonth = new Date(year, monthNum, 0).getDate();
+  const byDay = new Map<number, DailyEntry>();
+  existingEntries.forEach((e) => byDay.set(e.day, e));
+
+  const entries: DailyEntry[] = [];
+  for (let day = 1; day <= daysInMonth; day++) {
+    const d = new Date(year, monthNum - 1, day);
+    const dayOfWeekIdx = d.getDay();
+    const isSunday = dayOfWeekIdx === 0;
+    const isFriday = dayOfWeekIdx === 5;
+    const dayOfWeekHindi = HINDI_DAYS[dayOfWeekIdx];
+    const dateStr = `${String(day).padStart(2, '0')}/${String(monthNum).padStart(2, '0')}/${year}`;
+    const isWeeklyOff = weeklyOff === 'friday' ? isFriday : isSunday;
+
+    const old = byDay.get(day);
+    if (isWeeklyOff) {
+      entries.push({
+        day,
+        dateStr,
+        dayOfWeekHindi,
+        isSunday,
+        isHoliday: true,
+        holidayReason: weeklyOff === 'friday' ? 'शुक्रवार' : 'रविवार',
+        isMealServed: false,
+        count1to5: 0,
+        count6to8: 0,
+        eggCount: 0,
+        fruitCount: 0,
+        remarks: old?.remarks || '',
+      });
+    } else if (old) {
+      const reason = (old.holidayReason || '').trim();
+      const wasWeeklyOff =
+        old.isHoliday &&
+        (reason === 'रविवार' ||
+          reason === 'शुक्रवार' ||
+          reason === 'रविवार अवकाश' ||
+          reason === 'शुक्रवार अवकाश');
+
+      if (wasWeeklyOff) {
+        entries.push({
+          ...old,
+          day,
+          dateStr,
+          dayOfWeekHindi,
+          isSunday,
+          isHoliday: false,
+          holidayReason: '',
+          isMealServed: true,
+          count1to5: 0,
+          count6to8: 0,
+        });
+      } else {
+        entries.push({
+          ...old,
+          day,
+          dateStr,
+          dayOfWeekHindi,
+          isSunday,
+        });
+      }
+    } else {
+      entries.push({
+        day,
+        dateStr,
+        dayOfWeekHindi,
+        isSunday,
+        isHoliday: false,
+        holidayReason: '',
+        isMealServed: true,
+        count1to5: 0,
+        count6to8: 0,
+        remarks: '',
+      });
+    }
+  }
+
+  return entries;
+}
+
 export function generateDailyEntries(
   year: number,
   month: number,
@@ -116,7 +237,12 @@ export function loadCurrentMonthData(): MonthData {
         !cr ||
         (cr.class1to5?.sabji?.ratePerKg === 35 &&
           cr.class1to5?.masala?.ratePerKg === 126 &&
-          cr.class1to5?.jalawan?.ratePerKg === 12)
+          cr.class1to5?.jalawan?.ratePerKg === 12) ||
+        (cr.class6to8?.sabji?.ratePerKg === 28 &&
+          cr.class6to8?.masala?.ratePerKg === 135 &&
+          cr.class6to8?.jalawan?.ratePerKg === 15 &&
+          cr.class6to8?.masala?.costPerChild === 1.01 &&
+          cr.class6to8?.totalCostPerChild === 10.16)
       ) {
         parsed.customRates = OFFICIAL_DEFAULT_RATES;
         saveMonthData(parsed);

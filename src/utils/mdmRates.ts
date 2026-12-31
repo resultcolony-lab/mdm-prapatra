@@ -68,7 +68,7 @@ export const OFFICIAL_DEFAULT_RATES: RateChart = {
       name: 'मसाला / नमक',
       weightGram: 7.5,
       ratePerKg: 135.0,
-      costPerChild: 1.01, // 7.5g / 1000 * 135 = 1.0125 ≈ 1.01
+      costPerChild: 1.02, // 7.5g / 1000 * 135 = 1.0125 (adjusted to ₹1.02)
     },
     jalawan: {
       id: 'jalawan',
@@ -77,7 +77,7 @@ export const OFFICIAL_DEFAULT_RATES: RateChart = {
       ratePerKg: 15.0,
       costPerChild: 2.25, // 150g / 1000 * 15 = 2.25
     },
-    totalCostPerChild: 10.16, // 3.60 + 2.10 + 1.20 + 1.01 + 2.25 = 10.16
+    totalCostPerChild: 10.17, // 3.60 + 2.10 + 1.20 + 1.02 + 2.25 = 10.17
     riceGramPerChild: 150, // 150 Gram rice
   },
 };

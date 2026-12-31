@@ -232,7 +232,7 @@ export function runAutomatedVerificationTests(rates: RateChart = OFFICIAL_DEFAUL
     passed: Math.abs(t1_total - t1_expected) < 0.01,
   });
 
-  // TEST 2: कक्षा 6–8 के 100 बच्चे और 20 भोजन दिवस। अपेक्षित कुल व्यय = 100 × 20 × 10.16 = ₹20,320.00
+  // TEST 2: कक्षा 6–8 के 100 बच्चे और 20 भोजन दिवस। अपेक्षित कुल व्यय = 100 × 20 × 10.17 = ₹20,340.00
   const t2_studentDays = 100 * 20;
   const t2_total = round2(t2_studentDays * rates.class6to8.totalCostPerChild);
   const t2_expected = round2(t2_studentDays * OFFICIAL_DEFAULT_RATES.class6to8.totalCostPerChild);
@@ -245,7 +245,7 @@ export function runAutomatedVerificationTests(rates: RateChart = OFFICIAL_DEFAUL
     passed: Math.abs(t2_total - t2_expected) < 0.01,
   });
 
-  // TEST 3: दोनों वर्गों में 100-100 बच्चे और 20 भोजन दिवस। अपेक्षित कुल व्यय = ₹33,880.00
+  // TEST 3: दोनों वर्गों में 100-100 बच्चे और 20 भोजन दिवस। अपेक्षित कुल व्यय = ₹33,900.00
   const t3_total = round2(t1_total + t2_total);
   const t3_expected = round2(t1_expected + t2_expected);
   tests.push({

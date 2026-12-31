@@ -7,10 +7,13 @@ import React, { useState, useEffect } from 'react';
 import { DailyEntry, MonthData, RateChart, SchoolDetails } from './types/mdm';
 import {
   generateDailyEntries,
+  getFinancialYearForMonth,
+  getMonthNumberFromHindi,
   getSavedMonthIds,
   loadCurrentMonthData,
   saveMonthData,
   switchMonth,
+  syncDailyEntriesToMonthYear,
 } from './utils/storage';
 import { calculatePrapatraRows } from './utils/mdmCalculations';
 import { formatINR, formatKg, OFFICIAL_DEFAULT_RATES } from './utils/mdmRates';
@@ -55,14 +58,52 @@ export default function App() {
   const [isBackupModalOpen, setIsBackupModalOpen] = useState<boolean>(false);
   const [isQuickEditOpen, setIsQuickEditOpen] = useState<boolean>(false);
 
-  // Auto-save on data change
+  // Auto-save on data change (sync month, year, id, financialYear & dailyEntries calendar everywhere)
   const handleUpdateSchoolDetails = (updatedDetails: SchoolDetails) => {
+    const monthChanged = updatedDetails.month !== data.schoolDetails.month;
+    const yearChanged = updatedDetails.year !== data.schoolDetails.year;
+    const nextMonth = updatedDetails.month || data.month;
+    const nextYear = updatedDetails.year || data.year;
+
+    let nextId = data.id;
+    let nextDailyEntries = data.dailyEntries;
+    let finalDetails: SchoolDetails = updatedDetails;
+
+    if (monthChanged || yearChanged) {
+      const monthNum = getMonthNumberFromHindi(nextMonth);
+      const yearStr = String(nextYear).trim();
+      const yearNum = /^\d{4}$/.test(yearStr) ? parseInt(yearStr, 10) : NaN;
+
+      if (monthNum && yearNum >= 2000 && yearNum <= 2100) {
+        nextId = `${yearNum}-${String(monthNum).padStart(2, '0')}`;
+        nextDailyEntries = syncDailyEntriesToMonthYear(
+          data.dailyEntries,
+          yearNum,
+          monthNum,
+          updatedDetails.weeklyOff || 'sunday'
+        );
+        finalDetails = {
+          ...updatedDetails,
+          month: nextMonth,
+          year: String(yearNum),
+          financialYear: getFinancialYearForMonth(yearNum, monthNum),
+        };
+      }
+    }
+
     const updated: MonthData = {
       ...data,
-      schoolDetails: updatedDetails,
+      id: nextId,
+      month: finalDetails.month || data.month,
+      year: finalDetails.year || data.year,
+      schoolDetails: finalDetails,
+      dailyEntries: nextDailyEntries,
     };
     setData(updated);
     saveMonthData(updated);
+    if (nextId !== data.id) {
+      setSavedMonthIds(getSavedMonthIds());
+    }
   };
 
   const handleUpdateDailyEntries = (updatedEntries: DailyEntry[]) => {
