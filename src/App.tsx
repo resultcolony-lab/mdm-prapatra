@@ -174,7 +174,7 @@ export default function App() {
             </li>
             <li className="flex items-start gap-2 bg-white/85 rounded-xl px-3 py-2 border border-indigo-200 text-indigo-800">
               <span className="shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold">5</span>
-              <span>अब कक्षा के हिसाब से प्रत्येक दिन के MDM से लाभान्वित बच्चों की संख्या भरें।</span>
+              <span>दैनिक MDM प्रविष्टि में अब कक्षा के हिसाब से प्रत्येक दिन के MDM से लाभान्वित बच्चों की संख्या भरें।</span>
             </li>
             <li className="flex items-start gap-2 bg-white/85 rounded-xl px-3 py-2 border border-purple-200 text-purple-800">
               <span className="shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full bg-purple-600 text-white text-[11px] font-extrabold">6</span>
