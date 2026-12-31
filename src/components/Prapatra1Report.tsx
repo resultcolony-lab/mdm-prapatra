@@ -53,22 +53,20 @@ export const Prapatra1Report: React.FC<Props> = ({
     const avgStudents6to8 = mdmServingDays > 0 ? Math.round(studentDays6to8 / mdmServingDays) : 0;
     const totalAvgStudents = avgStudents1to5 + avgStudents6to8;
 
-    // Fixed Official Rate 01-05-2025: Class 1-5: ₹6.78, Class 6-8: ₹10.17
-    // Class 1-5 Breakdown (₹6.78)
-    const exp1_dal = round2(studentDays1to5 * rates.class1to5.dal.costPerChild); // ₹2.40
-    const exp1_masala = round2(studentDays1to5 * rates.class1to5.masala.costPerChild); // ₹0.63
-    const exp1_tel = round2(studentDays1to5 * rates.class1to5.tel.costPerChild); // ₹0.80
-    const exp1_sabji = round2(studentDays1to5 * rates.class1to5.sabji.costPerChild); // ₹1.75
-    const exp1_jalawan = round2(studentDays1to5 * rates.class1to5.jalawan.costPerChild); // ₹1.20
-    const exp1_total = round2(studentDays1to5 * 6.78);
+    // Active Rate Chart: Class 1-5 & Class 6-8
+    const exp1_dal = round2(studentDays1to5 * rates.class1to5.dal.costPerChild);
+    const exp1_masala = round2(studentDays1to5 * rates.class1to5.masala.costPerChild);
+    const exp1_tel = round2(studentDays1to5 * rates.class1to5.tel.costPerChild);
+    const exp1_sabji = round2(studentDays1to5 * rates.class1to5.sabji.costPerChild);
+    const exp1_jalawan = round2(studentDays1to5 * rates.class1to5.jalawan.costPerChild);
+    const exp1_total = round2(studentDays1to5 * rates.class1to5.totalCostPerChild);
 
-    // Class 6-8 Breakdown (₹10.17)
-    const exp6_dal = round2(studentDays6to8 * rates.class6to8.dal.costPerChild); // ₹3.60
-    const exp6_masala = round2(studentDays6to8 * rates.class6to8.masala.costPerChild); // ₹0.945 / ₹0.95
-    const exp6_tel = round2(studentDays6to8 * rates.class6to8.tel.costPerChild); // ₹1.20
-    const exp6_sabji = round2(studentDays6to8 * rates.class6to8.sabji.costPerChild); // ₹2.625 / ₹2.62
-    const exp6_jalawan = round2(studentDays6to8 * rates.class6to8.jalawan.costPerChild); // ₹1.80
-    const exp6_total = round2(studentDays6to8 * 10.17);
+    const exp6_dal = round2(studentDays6to8 * rates.class6to8.dal.costPerChild);
+    const exp6_masala = round2(studentDays6to8 * rates.class6to8.masala.costPerChild);
+    const exp6_tel = round2(studentDays6to8 * rates.class6to8.tel.costPerChild);
+    const exp6_sabji = round2(studentDays6to8 * rates.class6to8.sabji.costPerChild);
+    const exp6_jalawan = round2(studentDays6to8 * rates.class6to8.jalawan.costPerChild);
+    const exp6_total = round2(studentDays6to8 * rates.class6to8.totalCostPerChild);
 
     // Foodgrains (Rice)
     const riceOpening = round2((schoolDetails.prevBalanceRice1to5 || 0) + (schoolDetails.prevBalanceRice6to8 || 0));
@@ -332,7 +330,7 @@ export const Prapatra1Report: React.FC<Props> = ({
 
           <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-200">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-            <span>दर: ₹6.78 (1-5) | ₹10.17 (6-8) अनुपालन</span>
+            <span>दर: ₹{rates.class1to5.totalCostPerChild.toFixed(2)} (1-5) | ₹{rates.class6to8.totalCostPerChild.toFixed(2)} (6-8) अनुपालन</span>
           </div>
         </div>
       </div>
@@ -366,7 +364,7 @@ export const Prapatra1Report: React.FC<Props> = ({
               title="सीधे कुल विद्यार्थी दिवस बदलें"
             />
             <span className="text-[10px] text-slate-500 font-normal">
-              (औसत: <strong>{autoValues.avgStudents1to5}</strong> × ₹6.78)
+              (औसत: <strong>{autoValues.avgStudents1to5}</strong> × ₹{rates.class1to5.totalCostPerChild.toFixed(2)})
             </span>
           </div>
 
@@ -384,7 +382,7 @@ export const Prapatra1Report: React.FC<Props> = ({
               title="सीधे कुल विद्यार्थी दिवस बदलें"
             />
             <span className="text-[10px] text-slate-500 font-normal">
-              (औसत: <strong>{autoValues.avgStudents6to8}</strong> × ₹10.17)
+              (औसत: <strong>{autoValues.avgStudents6to8}</strong> × ₹{rates.class6to8.totalCostPerChild.toFixed(2)})
             </span>
           </div>
 
@@ -558,7 +556,7 @@ export const Prapatra1Report: React.FC<Props> = ({
                   <td className="p-1 pl-3 font-bold bg-slate-50/60">
                     1 परिवर्तन मूल्य (वर्ग i-v)
                   </td>
-                  <td className="p-1 bg-slate-50/60 text-right font-mono font-bold">6.78</td>
+                  <td className="p-1 bg-slate-50/60 text-right font-mono font-bold">{rates.class1to5.totalCostPerChild.toFixed(2)}</td>
                 </tr>
 
                 {/* ROW 3: हाथ मे (Separate Row) | (i) दाल (Separate Row) */}
@@ -592,7 +590,7 @@ export const Prapatra1Report: React.FC<Props> = ({
                 <tr className="divide-x divide-black">
                   <td className="p-1 pl-5">
                     <span>परिवर्तन मूल्य (वर्ग i-v) </span>
-                    <span className="text-[9px] font-semibold text-slate-600">(दर: ₹6.78)</span>
+                    <span className="text-[9px] font-semibold text-slate-600">(दर: ₹{rates.class1to5.totalCostPerChild.toFixed(2)})</span>
                   </td>
                   <td className="p-1 text-right font-mono">
                     <input
@@ -611,7 +609,7 @@ export const Prapatra1Report: React.FC<Props> = ({
                 <tr className="divide-x divide-black">
                   <td className="p-1 pl-5">
                     <span>परिवर्तन मूल्य (वर्ग vi-viii) </span>
-                    <span className="text-[9px] font-semibold text-slate-600">(दर: ₹10.17)</span>
+                    <span className="text-[9px] font-semibold text-slate-600">(दर: ₹{rates.class6to8.totalCostPerChild.toFixed(2)})</span>
                   </td>
                   <td className="p-1 text-right font-mono">
                     <input
@@ -655,7 +653,7 @@ export const Prapatra1Report: React.FC<Props> = ({
                     />
                   </td>
                   <td className="p-1 pl-6 font-bold">
-                    (vi) कुल योग (वर्ग i-v @ ₹6.78)
+                    (vi) कुल योग (वर्ग i-v @ ₹{rates.class1to5.totalCostPerChild.toFixed(2)})
                   </td>
                   <td className="p-1 text-right font-mono font-bold">{formatINR(exp1Total)}</td>
                 </tr>
@@ -675,7 +673,7 @@ export const Prapatra1Report: React.FC<Props> = ({
                   <td className="p-1 pl-3 font-bold bg-slate-50/60">
                     2 परिवर्तन मूल्य (वर्ग vi-viii)
                   </td>
-                  <td className="p-1 bg-slate-50/60 text-right font-mono font-bold">10.17</td>
+                  <td className="p-1 bg-slate-50/60 text-right font-mono font-bold">{rates.class6to8.totalCostPerChild.toFixed(2)}</td>
                 </tr>
 
                 {/* ROW 10: अन्य मद (कृपया मद का नाम इंगित करें) | (i) दाल (वर्ग vi-viii) (SEPARATE ROW) */}
@@ -772,7 +770,7 @@ export const Prapatra1Report: React.FC<Props> = ({
                   <td className="p-1 pl-5 text-slate-300 text-center">-</td>
                   <td className="p-1 text-right font-mono text-slate-300 text-center">-</td>
                   <td className="p-1 pl-6 font-bold">
-                    (vi) कुल योग (वर्ग vi-viii @ ₹10.17)
+                    (vi) कुल योग (वर्ग vi-viii @ ₹{rates.class6to8.totalCostPerChild.toFixed(2)})
                   </td>
                   <td className="p-1 text-right font-mono font-bold">{formatINR(exp6Total)}</td>
                 </tr>

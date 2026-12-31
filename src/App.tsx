@@ -196,7 +196,7 @@ export default function App() {
                   माह: {data.schoolDetails.month} {data.schoolDetails.year} — प्रगति विवरणी
                 </h2>
                 <span className="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-300">
-                  दर: ₹6.78 (1-5) | ₹10.17 (6-8)
+                  दर: ₹{(data.customRates || OFFICIAL_DEFAULT_RATES).class1to5.totalCostPerChild.toFixed(2)} (1-5) | ₹{(data.customRates || OFFICIAL_DEFAULT_RATES).class6to8.totalCostPerChild.toFixed(2)} (6-8)
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">

@@ -14,8 +14,8 @@ export const OFFICIAL_DEFAULT_RATES: RateChart = {
       id: 'sabji',
       name: 'सब्जी',
       weightGram: 50,
-      ratePerKg: 35.0,
-      costPerChild: 1.75, // 50g / 1000 * 35 = 1.75
+      ratePerKg: 28.0,
+      costPerChild: 1.4, // 50g / 1000 * 28 = 1.40
     },
     tel: {
       id: 'tel',
@@ -28,17 +28,17 @@ export const OFFICIAL_DEFAULT_RATES: RateChart = {
       id: 'masala',
       name: 'मसाला / नमक',
       weightGram: 5,
-      ratePerKg: 126.0,
-      costPerChild: 0.63, // 5g / 1000 * 126 = 0.63
+      ratePerKg: 135.0,
+      costPerChild: 0.68, // 5g / 1000 * 135 = 0.675 ≈ 0.68
     },
     jalawan: {
       id: 'jalawan',
       name: 'जलावन',
       weightGram: 100,
-      ratePerKg: 12.0,
-      costPerChild: 1.2, // 100g / 1000 * 12 = 1.20
+      ratePerKg: 15.0,
+      costPerChild: 1.5, // 100g / 1000 * 15 = 1.50
     },
-    totalCostPerChild: 6.78,
+    totalCostPerChild: 6.78, // 2.40 + 1.40 + 0.80 + 0.68 + 1.50 = 6.78
     riceGramPerChild: 100, // 100 Gram rice
   },
   class6to8: {
@@ -53,8 +53,8 @@ export const OFFICIAL_DEFAULT_RATES: RateChart = {
       id: 'sabji',
       name: 'सब्जी',
       weightGram: 75,
-      ratePerKg: 35.0,
-      costPerChild: 2.62, // As per official rate chart table
+      ratePerKg: 28.0,
+      costPerChild: 2.1, // 75g / 1000 * 28 = 2.10
     },
     tel: {
       id: 'tel',
@@ -67,17 +67,17 @@ export const OFFICIAL_DEFAULT_RATES: RateChart = {
       id: 'masala',
       name: 'मसाला / नमक',
       weightGram: 7.5,
-      ratePerKg: 126.0,
-      costPerChild: 0.95, // As per official rate chart table
+      ratePerKg: 135.0,
+      costPerChild: 1.01, // 7.5g / 1000 * 135 = 1.0125 ≈ 1.01
     },
     jalawan: {
       id: 'jalawan',
       name: 'जलावन',
       weightGram: 150,
-      ratePerKg: 12.0,
-      costPerChild: 1.8, // 150g / 1000 * 12 = 1.80
+      ratePerKg: 15.0,
+      costPerChild: 2.25, // 150g / 1000 * 15 = 2.25
     },
-    totalCostPerChild: 10.17, // 3.60 + 2.62 + 1.20 + 0.95 + 1.80 = 10.17
+    totalCostPerChild: 10.16, // 3.60 + 2.10 + 1.20 + 1.01 + 2.25 = 10.16
     riceGramPerChild: 150, // 150 Gram rice
   },
 };

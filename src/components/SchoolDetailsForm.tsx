@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { MonthData, SchoolDetails } from '../types/mdm';
 import { Building2, Users, Wheat, Landmark, Save, FileText, Check, Sparkles, RefreshCw, Loader2 } from 'lucide-react';
 import { autoTranslateToHindi, translateToHindiAsync } from '../utils/hindiTransliterator';
+import { OFFICIAL_DEFAULT_RATES } from '../utils/mdmRates';
 
 interface Props {
   data: MonthData;
@@ -10,6 +11,7 @@ interface Props {
 
 export const SchoolDetailsForm: React.FC<Props> = ({ data, onUpdateSchoolDetails }) => {
   const { schoolDetails } = data;
+  const activeRates = data.customRates || OFFICIAL_DEFAULT_RATES;
   const [translatingField, setTranslatingField] = useState<string | null>(null);
 
   const handleChange = (field: keyof SchoolDetails, value: any) => {
@@ -566,7 +568,7 @@ export const SchoolDetailsForm: React.FC<Props> = ({ data, onUpdateSchoolDetails
 
         <div className="p-5 space-y-4 text-xs">
           <p className="text-slate-600">
-            सामान्यतः कुल विद्यार्थी-दिवस दैनिक पंजी के आधार पर स्वतः कैल्कुलेट होते हैं। यदि आप सीधे कुल विद्यार्थी-दिवस दर्ज करना चाहते हैं, तो नीचे दर्ज करें। सभी परिवर्तन मूल्य (₹6.78 / ₹10.17) और चावल खपत (100g / 150g) स्वतः तदनुसार अपडेट हो जाएँगे। दैनिक पंजी से स्वतः जोड़ने के लिए इसे खाली छोड़ें।
+            सामान्यतः कुल विद्यार्थी-दिवस दैनिक पंजी के आधार पर स्वतः कैल्कुलेट होते हैं। यदि आप सीधे कुल विद्यार्थी-दिवस दर्ज करना चाहते हैं, तो नीचे दर्ज करें। सभी परिवर्तन मूल्य (₹{activeRates.class1to5.totalCostPerChild.toFixed(2)} / ₹{activeRates.class6to8.totalCostPerChild.toFixed(2)}) और चावल खपत (100g / 150g) स्वतः तदनुसार अपडेट हो जाएँगे। दैनिक पंजी से स्वतः जोड़ने के लिए इसे खाली छोड़ें।
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -586,7 +588,7 @@ export const SchoolDetailsForm: React.FC<Props> = ({ data, onUpdateSchoolDetails
                 )}
               </div>
               <p className="text-[11px] text-amber-700 mb-2">
-                दर: ₹6.78 प्रति छात्र • 100g चावल प्रति छात्र
+                दर: ₹{activeRates.class1to5.totalCostPerChild.toFixed(2)} प्रति छात्र • 100g चावल प्रति छात्र
               </p>
               <input
                 type="number"
@@ -614,7 +616,7 @@ export const SchoolDetailsForm: React.FC<Props> = ({ data, onUpdateSchoolDetails
                 )}
               </div>
               <p className="text-[11px] text-indigo-700 mb-2">
-                दर: ₹10.17 प्रति छात्र • 150g चावल प्रति छात्र
+                दर: ₹{activeRates.class6to8.totalCostPerChild.toFixed(2)} प्रति छात्र • 150g चावल प्रति छात्र
               </p>
               <input
                 type="number"

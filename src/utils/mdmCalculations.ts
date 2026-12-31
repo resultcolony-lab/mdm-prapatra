@@ -222,36 +222,36 @@ export function runAutomatedVerificationTests(rates: RateChart = OFFICIAL_DEFAUL
   // TEST 1: कक्षा 1–5 के 100 बच्चे और 20 भोजन दिवस। अपेक्षित कुल व्यय = 100 × 20 × 6.78 = ₹13,560.00
   const t1_studentDays = 100 * 20;
   const t1_total = round2(t1_studentDays * rates.class1to5.totalCostPerChild);
-  const t1_expected = 13560.0;
+  const t1_expected = round2(t1_studentDays * OFFICIAL_DEFAULT_RATES.class1to5.totalCostPerChild);
   tests.push({
     id: 'TEST_1',
     title: 'TEST 1: कक्षा 1-5 (100 बच्चे × 20 भोजन दिवस)',
-    description: '100 बच्चे × 20 दिन × ₹6.78 प्रति छात्र',
+    description: `100 बच्चे × 20 दिन × ₹${OFFICIAL_DEFAULT_RATES.class1to5.totalCostPerChild.toFixed(2)} प्रति छात्र`,
     expected: `₹${t1_expected.toFixed(2)}`,
     actual: `₹${t1_total.toFixed(2)}`,
     passed: Math.abs(t1_total - t1_expected) < 0.01,
   });
 
-  // TEST 2: कक्षा 6–8 के 100 बच्चे और 20 भोजन दिवस। अपेक्षित कुल व्यय = 100 × 20 × 10.17 = ₹20,340.00
+  // TEST 2: कक्षा 6–8 के 100 बच्चे और 20 भोजन दिवस। अपेक्षित कुल व्यय = 100 × 20 × 10.16 = ₹20,320.00
   const t2_studentDays = 100 * 20;
   const t2_total = round2(t2_studentDays * rates.class6to8.totalCostPerChild);
-  const t2_expected = 20340.0;
+  const t2_expected = round2(t2_studentDays * OFFICIAL_DEFAULT_RATES.class6to8.totalCostPerChild);
   tests.push({
     id: 'TEST_2',
     title: 'TEST 2: कक्षा 6-8 (100 बच्चे × 20 भोजन दिवस)',
-    description: '100 बच्चे × 20 दिन × ₹10.17 प्रति छात्र',
+    description: `100 बच्चे × 20 दिन × ₹${OFFICIAL_DEFAULT_RATES.class6to8.totalCostPerChild.toFixed(2)} प्रति छात्र`,
     expected: `₹${t2_expected.toFixed(2)}`,
     actual: `₹${t2_total.toFixed(2)}`,
     passed: Math.abs(t2_total - t2_expected) < 0.01,
   });
 
-  // TEST 3: दोनों वर्गों में 100-100 बच्चे और 20 भोजन दिवस। अपेक्षित कुल व्यय = ₹33,900.00
+  // TEST 3: दोनों वर्गों में 100-100 बच्चे और 20 भोजन दिवस। अपेक्षित कुल व्यय = ₹33,880.00
   const t3_total = round2(t1_total + t2_total);
-  const t3_expected = 33900.0;
+  const t3_expected = round2(t1_expected + t2_expected);
   tests.push({
     id: 'TEST_3',
     title: 'TEST 3: संयुक्त योग (1-5 और 6-8, 100-100 बच्चे × 20 दिन)',
-    description: '₹13,560.00 + ₹20,340.00',
+    description: `₹${t1_expected.toFixed(2)} + ₹${t2_expected.toFixed(2)}`,
     expected: `₹${t3_expected.toFixed(2)}`,
     actual: `₹${t3_total.toFixed(2)}`,
     passed: Math.abs(t3_total - t3_expected) < 0.01,

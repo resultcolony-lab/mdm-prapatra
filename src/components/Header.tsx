@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { MonthData } from '../types/mdm';
+import { OFFICIAL_DEFAULT_RATES } from '../utils/mdmRates';
 import {
   FileText,
   Calendar,
@@ -347,7 +348,7 @@ export const Header: React.FC<Props> = ({
                 className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-amber-900 hover:bg-amber-50"
               >
                 <Coins className="w-4 h-4 text-amber-600" />
-                <span>सरकारी रेट चार्ट (6.78 / 10.17)</span>
+                <span>सरकारी रेट चार्ट ({(data.customRates || OFFICIAL_DEFAULT_RATES).class1to5.totalCostPerChild.toFixed(2)} / {(data.customRates || OFFICIAL_DEFAULT_RATES).class6to8.totalCostPerChild.toFixed(2)})</span>
               </button>
 
               <button

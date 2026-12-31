@@ -145,26 +145,28 @@ export function exportToExcel(data: MonthData): void {
   XLSX.utils.book_append_sheet(wb, wsDaily, 'दैनिक पंजी (MDM Register)');
 
   // 3. Sheet 3: दर तालिका (Rate Chart)
+  const r1 = rates.class1to5;
+  const r2 = rates.class6to8;
   const rateData = [
-    ['बिहार सरकार - मध्याह्न भोजन योजना परिवर्तन लागत दरें (01-05-2025 से प्रभावी)'],
+    [`बिहार सरकार - मध्याह्न भोजन योजना परिवर्तन लागत दरें (${rates.effectiveDate || '01-05-2025 से प्रभावी'})`],
     [],
     ['कक्षा 01 से 05 के लिए:'],
     ['सामग्री', 'वजन प्रति छात्र', 'दर प्रति किलो', 'मूल्य प्रति छात्र'],
-    ['दाल', '20 Gram', '120.00', '2.40'],
-    ['सब्जी', '50 Gram', '35.00', '1.75'],
-    ['तेल', '5 Gram', '160.00', '0.80'],
-    ['मसाला / नमक', '5 Gram', '126.00', '0.63'],
-    ['जलावन', '100 Gram', '12.00', '1.20'],
-    ['कुल', '', '', '6.78'],
+    ['दाल', `${r1.dal.weightGram} Gram`, r1.dal.ratePerKg.toFixed(2), r1.dal.costPerChild.toFixed(2)],
+    ['सब्जी', `${r1.sabji.weightGram} Gram`, r1.sabji.ratePerKg.toFixed(2), r1.sabji.costPerChild.toFixed(2)],
+    ['तेल', `${r1.tel.weightGram} Gram`, r1.tel.ratePerKg.toFixed(2), r1.tel.costPerChild.toFixed(2)],
+    ['मसाला / नमक', `${r1.masala.weightGram} Gram`, r1.masala.ratePerKg.toFixed(2), r1.masala.costPerChild.toFixed(2)],
+    ['जलावन', `${r1.jalawan.weightGram} Gram`, r1.jalawan.ratePerKg.toFixed(2), r1.jalawan.costPerChild.toFixed(2)],
+    ['कुल', '', '', r1.totalCostPerChild.toFixed(2)],
     [],
     ['कक्षा 06 से 08 के लिए:'],
     ['सामग्री', 'वजन प्रति छात्र', 'दर प्रति किलो', 'मूल्य प्रति छात्र'],
-    ['दाल', '30 Gram', '120.00', '3.60'],
-    ['सब्जी', '75 Gram', '35.00', '2.62'],
-    ['तेल', '7.5 Gram', '160.00', '1.20'],
-    ['मसाला / नमक', '7.5 Gram', '126.00', '0.95'],
-    ['जलावन', '150 Gram', '12.00', '1.80'],
-    ['कुल', '', '', '10.17'],
+    ['दाल', `${r2.dal.weightGram} Gram`, r2.dal.ratePerKg.toFixed(2), r2.dal.costPerChild.toFixed(2)],
+    ['सब्जी', `${r2.sabji.weightGram} Gram`, r2.sabji.ratePerKg.toFixed(2), r2.sabji.costPerChild.toFixed(2)],
+    ['तेल', `${r2.tel.weightGram} Gram`, r2.tel.ratePerKg.toFixed(2), r2.tel.costPerChild.toFixed(2)],
+    ['मसाला / नमक', `${r2.masala.weightGram} Gram`, r2.masala.ratePerKg.toFixed(2), r2.masala.costPerChild.toFixed(2)],
+    ['जलावन', `${r2.jalawan.weightGram} Gram`, r2.jalawan.ratePerKg.toFixed(2), r2.jalawan.costPerChild.toFixed(2)],
+    ['कुल', '', '', r2.totalCostPerChild.toFixed(2)],
   ];
   const wsRate = XLSX.utils.aoa_to_sheet(rateData);
   XLSX.utils.book_append_sheet(wb, wsRate, 'दर तालिका (MDM Rate Chart)');

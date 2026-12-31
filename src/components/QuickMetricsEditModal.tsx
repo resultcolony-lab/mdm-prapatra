@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MonthData, SchoolDetails, DailyEntry } from '../types/mdm';
 import { X, Check, Wheat, Users, ShieldCheck, Calendar, Sparkles } from 'lucide-react';
+import { OFFICIAL_DEFAULT_RATES } from '../utils/mdmRates';
 
 interface Props {
   isOpen: boolean;
@@ -278,7 +279,7 @@ export const QuickMetricsEditModal: React.FC<Props> = ({
                     placeholder={`दैनिक योग: ${currentDays1to5}`}
                     className="w-full text-xs font-mono font-bold px-3 py-1.5 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 bg-amber-50/30"
                   />
-                  <span className="text-[10px] font-mono text-slate-500 whitespace-nowrap">× ₹6.78</span>
+                  <span className="text-[10px] font-mono text-slate-500 whitespace-nowrap">× ₹{(data.customRates || OFFICIAL_DEFAULT_RATES).class1to5.totalCostPerChild.toFixed(2)}</span>
                 </div>
               </div>
 
@@ -300,7 +301,7 @@ export const QuickMetricsEditModal: React.FC<Props> = ({
                     placeholder={`दैनिक योग: ${currentDays6to8}`}
                     className="w-full text-xs font-mono font-bold px-3 py-1.5 border border-indigo-300 rounded-lg focus:ring-2 focus:ring-indigo-500 bg-indigo-50/30"
                   />
-                  <span className="text-[10px] font-mono text-slate-500 whitespace-nowrap">× ₹10.17</span>
+                  <span className="text-[10px] font-mono text-slate-500 whitespace-nowrap">× ₹{(data.customRates || OFFICIAL_DEFAULT_RATES).class6to8.totalCostPerChild.toFixed(2)}</span>
                 </div>
               </div>
             </div>

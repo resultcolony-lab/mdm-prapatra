@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { RateChart } from '../types/mdm';
 import { OFFICIAL_DEFAULT_RATES, round2 } from '../utils/mdmRates';
 import { Lock, Unlock, ShieldCheck, RotateCcw, AlertTriangle, Eye, CheckCircle2 } from 'lucide-react';
@@ -16,8 +16,14 @@ export const AdminRateModal: React.FC<Props> = ({ isOpen, onClose, rates, onSave
   const [authError, setAuthError] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'chart' | 'edit' | 'notice'>('chart');
 
-  // Editable local state
+  // Editable local state synced whenever modal opens or rates prop changes
   const [formRates, setFormRates] = useState<RateChart>(JSON.parse(JSON.stringify(rates)));
+
+  useEffect(() => {
+    if (isOpen) {
+      setFormRates(JSON.parse(JSON.stringify(rates)));
+    }
+  }, [isOpen, rates]);
 
   if (!isOpen) return null;
 
@@ -421,22 +427,91 @@ export const AdminRateModal: React.FC<Props> = ({ isOpen, onClose, rates, onSave
             </div>
           )}
 
-          {/* TAB 3: Notice Image View */}
+          {/* TAB 3: Live Official Rate Notice View */}
           {activeTab === 'notice' && (
-            <div className="space-y-3 text-center">
-              <div className="text-xs font-semibold text-slate-700 mb-2">
-                बिहार सरकार शिक्षा विभाग / PM POSHAN निदेशालय द्वारा जारी परिवर्तन मूल्य की नई दर की विवरणी (01-05-2025 से प्रभावित)
+            <div className="space-y-4">
+              <div className="text-center">
+                <div className="text-xs font-semibold text-slate-700">
+                  बिहार सरकार शिक्षा विभाग / PM POSHAN निदेशालय — अद्यतन परिवर्तन मूल्य दर सूचना ({formRates.effectiveDate || '01-05-2025 से प्रभावी'})
+                </div>
               </div>
-              <div className="border border-slate-300 rounded-xl overflow-hidden p-2 bg-slate-50 inline-block shadow-sm">
-                <img
-                  src="/public/assets/aistudio/rate_1bfe666d.jpeg"
-                  alt="Official Bihar MDM Rate Chart"
-                  className="max-h-[500px] w-auto mx-auto object-contain rounded"
-                  onError={(e) => {
-                    // Fallback to relative path if needed
-                    (e.target as HTMLImageElement).src = '/assets/aistudio/rate_1bfe666d.jpeg';
-                  }}
-                />
+              <div className="bg-white border-2 border-black rounded-lg p-4 sm:p-5 text-black max-w-3xl mx-auto shadow-sm space-y-4">
+                <div className="text-center border-b-2 border-black pb-2">
+                  <div className="text-sm sm:text-base font-extrabold">
+                    बिहार राज्य प्रधानमंत्री पोषण शक्ति निर्माण योजना (MDM)
+                  </div>
+                  <div className="text-xs sm:text-sm font-bold">
+                    परिवर्तन मूल्य की संशोधित दर तालिका (आदेश सूचना)
+                  </div>
+                </div>
+
+                {/* Notice Table Class 1-5 */}
+                <div>
+                  <div className="text-xs font-extrabold mb-1.5 flex justify-between items-center">
+                    <span>क) कक्षा 01 से 05 (प्राथमिक) — चावल: {formRates.class1to5.riceGramPerChild} ग्राम प्रति छात्र</span>
+                    <span className="font-mono">कुल दर: ₹{formRates.class1to5.totalCostPerChild.toFixed(2)}</span>
+                  </div>
+                  <table className="w-full border-collapse border border-black text-xs text-center">
+                    <thead>
+                      <tr className="bg-slate-200 font-extrabold">
+                        <th className="border border-black p-1.5 text-left">सामग्री</th>
+                        <th className="border border-black p-1.5">वजन प्रति छात्र</th>
+                        <th className="border border-black p-1.5">दर प्रति कि०ग्रा० (₹)</th>
+                        <th className="border border-black p-1.5">मूल्य प्रति छात्र (₹)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="font-bold">
+                      {(['dal', 'sabji', 'tel', 'masala', 'jalawan'] as const).map((k) => (
+                        <tr key={k}>
+                          <td className="border border-black p-1.5 text-left">{formRates.class1to5[k].name}</td>
+                          <td className="border border-black p-1.5 font-mono">{formRates.class1to5[k].weightGram} ग्राम</td>
+                          <td className="border border-black p-1.5 font-mono">₹{formRates.class1to5[k].ratePerKg.toFixed(2)}</td>
+                          <td className="border border-black p-1.5 font-mono">₹{formRates.class1to5[k].costPerChild.toFixed(2)}</td>
+                        </tr>
+                      ))}
+                      <tr className="bg-amber-50 font-extrabold">
+                        <td colSpan={3} className="border border-black p-1.5 text-right">कुल परिवर्तन मूल्य (कक्षा 1-5)</td>
+                        <td className="border border-black p-1.5 font-mono">₹{formRates.class1to5.totalCostPerChild.toFixed(2)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Notice Table Class 6-8 */}
+                <div>
+                  <div className="text-xs font-extrabold mb-1.5 flex justify-between items-center">
+                    <span>ख) कक्षा 06 से 08 (उच्च प्राथमिक) — चावल: {formRates.class6to8.riceGramPerChild} ग्राम प्रति छात्र</span>
+                    <span className="font-mono">कुल दर: ₹{formRates.class6to8.totalCostPerChild.toFixed(2)}</span>
+                  </div>
+                  <table className="w-full border-collapse border border-black text-xs text-center">
+                    <thead>
+                      <tr className="bg-slate-200 font-extrabold">
+                        <th className="border border-black p-1.5 text-left">सामग्री</th>
+                        <th className="border border-black p-1.5">वजन प्रति छात्र</th>
+                        <th className="border border-black p-1.5">दर प्रति कि०ग्रा० (₹)</th>
+                        <th className="border border-black p-1.5">मूल्य प्रति छात्र (₹)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="font-bold">
+                      {(['dal', 'sabji', 'tel', 'masala', 'jalawan'] as const).map((k) => (
+                        <tr key={k}>
+                          <td className="border border-black p-1.5 text-left">{formRates.class6to8[k].name}</td>
+                          <td className="border border-black p-1.5 font-mono">{formRates.class6to8[k].weightGram} ग्राम</td>
+                          <td className="border border-black p-1.5 font-mono">₹{formRates.class6to8[k].ratePerKg.toFixed(2)}</td>
+                          <td className="border border-black p-1.5 font-mono">₹{formRates.class6to8[k].costPerChild.toFixed(2)}</td>
+                        </tr>
+                      ))}
+                      <tr className="bg-indigo-50 font-extrabold">
+                        <td colSpan={3} className="border border-black p-1.5 text-right">कुल परिवर्तन मूल्य (कक्षा 6-8)</td>
+                        <td className="border border-black p-1.5 font-mono">₹{formRates.class6to8.totalCostPerChild.toFixed(2)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="text-[11px] font-bold text-slate-800 text-center pt-1">
+                  नोट: उपर्युक्त दरें एडमिन रेट चार्ट से स्वतः अपडेट होती हैं। सभी प्रपत्र (प्रपत्र-क, प्रपत्र-1, समेकित एवं दैनिक पंजी) इन्हीं दरों पर गणना करते हैं।
+                </div>
               </div>
             </div>
           )}

@@ -590,7 +590,7 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
                     className="w-16 px-1.5 py-0.5 font-mono font-bold text-center border border-amber-300 rounded bg-white text-xs"
                     title="कक्षा 1-5 के दैनिक औसत छात्र"
                   />
-                  <span className="text-[10px] text-amber-800 font-medium">(₹6.78)</span>
+                  <span className="text-[10px] text-amber-800 font-medium">(₹{rates.class1to5.totalCostPerChild.toFixed(2)})</span>
                 </div>
 
                 <div className="flex items-center gap-1.5 bg-indigo-50/80 px-2.5 py-1.5 rounded-lg border border-indigo-200">
@@ -603,7 +603,7 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
                     className="w-16 px-1.5 py-0.5 font-mono font-bold text-center border border-indigo-300 rounded bg-white text-xs"
                     title="कक्षा 6-8 के दैनिक औसत छात्र"
                   />
-                  <span className="text-[10px] text-indigo-800 font-medium">(₹10.17)</span>
+                  <span className="text-[10px] text-indigo-800 font-medium">(₹{rates.class6to8.totalCostPerChild.toFixed(2)})</span>
                 </div>
 
                 <div className="flex items-center gap-1 text-[11px] text-slate-600">
@@ -927,7 +927,7 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-bold text-amber-950 flex items-center gap-1">
                           वर्ग 1-5 छात्र
-                          <span className="text-[10px] font-normal text-amber-800">(@₹6.78)</span>
+                          <span className="text-[10px] font-normal text-amber-800">(@₹{rates.class1to5.totalCostPerChild.toFixed(2)})</span>
                         </span>
                         <span className="font-mono text-[11px] text-amber-900 font-bold">
                           ₹{(c1 * rates.class1to5.totalCostPerChild).toFixed(2)}
@@ -982,7 +982,7 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-bold text-indigo-950 flex items-center gap-1">
                           वर्ग 6-8 छात्र
-                          <span className="text-[10px] font-normal text-indigo-800">(@₹10.17)</span>
+                          <span className="text-[10px] font-normal text-indigo-800">(@₹{rates.class6to8.totalCostPerChild.toFixed(2)})</span>
                         </span>
                         <span className="font-mono text-[11px] text-indigo-900 font-bold">
                           ₹{(c2 * rates.class6to8.totalCostPerChild).toFixed(2)}
@@ -1135,11 +1135,11 @@ export const DailyEntryTable: React.FC<Props> = ({ data, onUpdateEntries, onUpda
                 </th>
                 <th className="p-2 text-center min-w-[130px] bg-amber-50/40">
                   <span>क० 1-5</span>
-                  <span className="block text-[9px] font-normal text-amber-800">(@₹6.78)</span>
+                  <span className="block text-[9px] font-normal text-amber-800">(@₹{rates.class1to5.totalCostPerChild.toFixed(2)})</span>
                 </th>
                 <th className="p-2 text-center min-w-[130px] bg-indigo-50/40">
                   <span>क० 6-8</span>
-                  <span className="block text-[9px] font-normal text-indigo-800">(@₹10.17)</span>
+                  <span className="block text-[9px] font-normal text-indigo-800">(@₹{rates.class6to8.totalCostPerChild.toFixed(2)})</span>
                 </th>
                 <th className="p-2 text-right w-20 bg-blue-50/60 font-bold" title="अपलोड किए गए PDF का कॉलम 4">
                   म०भो० कुल

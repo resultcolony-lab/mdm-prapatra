@@ -111,6 +111,16 @@ export function loadCurrentMonthData(): MonthData {
         saveMonthData(cleanData);
         return cleanData;
       }
+      const cr = parsed.customRates;
+      if (
+        !cr ||
+        (cr.class1to5?.sabji?.ratePerKg === 35 &&
+          cr.class1to5?.masala?.ratePerKg === 126 &&
+          cr.class1to5?.jalawan?.ratePerKg === 12)
+      ) {
+        parsed.customRates = OFFICIAL_DEFAULT_RATES;
+        saveMonthData(parsed);
+      }
       return parsed;
     }
   } catch (e) {
