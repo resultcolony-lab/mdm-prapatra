@@ -158,7 +158,7 @@ export default function App() {
           <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs sm:text-[13px] font-bold leading-snug">
             <li className="flex items-start gap-2 bg-white/85 rounded-xl px-3 py-2 border border-rose-200 text-rose-800">
               <span className="shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold">1</span>
-              <span>पहले रेट चार्ट में सही दर (Rate) फिक्स कर लें।</span>
+              <span>पहले रेट चार्ट में सही दर (Rate) चेक कर लें, यदि कोई अंतर है तो अपने हिसाब से फिक्स कर लें।</span>
             </li>
             <li className="flex items-start gap-2 bg-white/85 rounded-xl px-3 py-2 border border-blue-200 text-blue-800">
               <span className="shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold">2</span>
